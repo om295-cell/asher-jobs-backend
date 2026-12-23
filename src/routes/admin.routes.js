@@ -40,6 +40,8 @@ router.get('/dashboard', adminController.getDashboard);
 // Candidates Management
 router.get('/candidates', adminController.listCandidates);
 router.get('/candidates/export', adminController.exportCandidates);
+router.post('/candidates/bulk-preview', adminController.previewBulkCandidates);
+router.post('/candidates/bulk-export', adminController.bulkExportCandidates);
 router.get('/candidates/search-main', adminController.searchMainCandidates);
 router.post('/candidates/extract-excel', uploadFileDoc.single('file'), adminController.extractCandidatesExcel);
 router.post('/candidates/import-batch', adminController.executeCandidateImport);

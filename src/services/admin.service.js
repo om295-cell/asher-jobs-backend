@@ -9,6 +9,7 @@ const CandidateReport = require('../models/CandidateReport');
 const Subscription = require('../models/Subscription');
 const SystemSetting = require('../models/SystemSetting');
 const XLSX = require('xlsx');
+const JSZip = require('jszip');
 const { stringify } = require('csv-stringify/sync');
 const { getPagination, formatPagination } = require('../utils/pagination');
 const { logActivity } = require('./activity.service');
@@ -28,6 +29,8 @@ function buildAdminCandidateFilter(queryParams = {}) {
   const filter = { isDeleted: false };
 
   const {
+    candidateId,
+    candidateIds,
     jobId,
     desiredJobId,
     categoryId,
@@ -45,6 +48,19 @@ function buildAdminCandidateFilter(queryParams = {}) {
   } = queryParams;
 
   const andClauses = [];
+
+  if (candidateId && mongoose.Types.ObjectId.isValid(candidateId)) {
+    filter._id = new mongoose.Types.ObjectId(candidateId);
+  } else if (candidateIds) {
+    const ids = (Array.isArray(candidateIds) ? candidateIds : String(candidateIds).split(','))
+      .map((id) => String(id).trim())
+      .filter((id) => mongoose.Types.ObjectId.isValid(id))
+      .map((id) => new mongoose.Types.ObjectId(id));
+    if (ids.length > 0) {
+      filter._id = { $in: ids };
+    }
+  }
+
   const effectiveJobId = jobId || desiredJobId;
   const cleanLevel = typeof careerLevel === 'string' && careerLevel !== 'ALL' ? careerLevel.trim() : '';
 
@@ -330,12 +346,13 @@ async function exportCandidatesForAdmin(queryParams = {}, adminUser = null, req 
   }
 
   const dateStr = new Date().toISOString().slice(0, 10);
+  const singleSuffix = queryParams.candidateId ? '_single' : '';
   if (format === 'csv') {
     const csvData = '\ufeff' + stringify(rows, { header: true });
     return {
       data: csvData,
       contentType: 'text/csv; charset=utf-8',
-      filename: `asher_admin_candidates_${dateStr}.csv`
+      filename: `asher_admin_candidates${singleSuffix}_${dateStr}.csv`
     };
   }
 
@@ -346,7 +363,226 @@ async function exportCandidatesForAdmin(queryParams = {}, adminUser = null, req 
   return {
     data: buffer,
     contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    filename: `asher_admin_candidates_${dateStr}.xlsx`
+    filename: `asher_admin_candidates${singleSuffix}_${dateStr}.xlsx`
+  };
+}
+
+function getSafeAdminSheetName(name, fallback = 'Candidates') {
+  if (!name || typeof name !== 'string') return fallback;
+  const clean = name.replace(/[\\/?*[\]:]/g, '').trim().slice(0, 30);
+  return clean || fallback;
+}
+
+function buildBulkTitleQuery(jobId, careerLevel = '', availability = '') {
+  const jId = mongoose.Types.ObjectId.isValid(jobId) ? new mongoose.Types.ObjectId(jobId) : jobId;
+  const cleanLevel = (careerLevel || '').trim();
+  const query = { isDeleted: false };
+
+  if (availability && availability !== 'ALL') {
+    query.availabilityStatus = availability;
+  }
+
+  if (cleanLevel && cleanLevel !== 'all' && cleanLevel !== 'الكل') {
+    query.$or = [
+      { desiredJobId: jId, careerLevel: cleanLevel },
+      { secondJobId: jId, secondCareerLevel: cleanLevel },
+      { thirdJobId: jId, thirdCareerLevel: cleanLevel },
+      { desiredJobs: { $elemMatch: { jobId: jId, careerLevel: cleanLevel } } }
+    ];
+  } else {
+    query.$or = [
+      { desiredJobId: jId },
+      { secondJobId: jId },
+      { thirdJobId: jId },
+      { 'desiredJobs.jobId': jId }
+    ];
+  }
+
+  return query;
+}
+
+async function previewBulkCandidatesForAdmin(items = [], options = {}) {
+  const validItems = (Array.isArray(items) ? items : [])
+    .filter((i) => i && i.jobId && mongoose.Types.ObjectId.isValid(i.jobId))
+    .slice(0, 20);
+
+  const availability = options.availability || '';
+
+  const results = await Promise.all(
+    validItems.map(async (item) => {
+      const job = await Job.findById(item.jobId).select('name nameAr categoryId').populate('categoryId', 'name nameAr').lean();
+      if (!job) {
+        return { jobId: item.jobId, job: null, careerLevel: item.careerLevel || '', quantity: 0, availableCount: 0, preview: [] };
+      }
+      const careerLevel = (item.careerLevel || '').trim();
+      const rawQty = Number(item.quantity);
+      const limitQty = rawQty > 0 ? Math.min(Math.floor(rawQty), 1000) : 50;
+      const matchQuery = buildBulkTitleQuery(job._id, careerLevel, availability);
+
+      const [availableCount, preview] = await Promise.all([
+        Candidate.countDocuments(matchQuery),
+        Candidate.find(matchQuery)
+          .select('fullName phone careerLevel availabilityStatus governorate area yearsOfExperience desiredJobId')
+          .populate('desiredJobId', 'name nameAr')
+          .sort({ createdAt: -1 })
+          .limit(Math.min(limitQty, 5))
+          .lean()
+      ]);
+
+      return {
+        jobId: String(job._id),
+        job,
+        careerLevel,
+        quantity: rawQty > 0 ? Math.min(Math.floor(rawQty), 1000) : availableCount,
+        availableCount,
+        preview
+      };
+    })
+  );
+
+  return { items: results };
+}
+
+async function bulkExportCandidatesForAdmin(payload = {}, adminUser = null, req = null) {
+  const format = payload.format || payload.exportFormat || 'multi_sheet';
+  const availability = payload.availability || '';
+  const validItems = (Array.isArray(payload.items) ? payload.items : [])
+    .filter((i) => i && i.jobId && mongoose.Types.ObjectId.isValid(i.jobId))
+    .slice(0, 20);
+
+  if (validItems.length === 0) {
+    throw { statusCode: 400, message: 'يرجى إضافة مسمى وظيفي واحد على الأقل للتصدير المجمع.', code: 'BULK_ITEMS_EMPTY' };
+  }
+
+  const nowStr = new Date().toISOString().slice(0, 10);
+
+  const formatRow = (c, jobTitleName, careerLevelFilter = '') => ({
+    'اسم المرشح': sanitizeExportCell(c.fullName || 'N/A'),
+    'رقم الهاتف': sanitizeExportCell(c.phone || 'N/A'),
+    'المسمى الوظيفي': sanitizeExportCell(jobTitleName || (c.desiredJobId ? (c.desiredJobId.nameAr || c.desiredJobId.name) : 'N/A')),
+    'مستوى الخبرة': sanitizeExportCell(c.careerLevel || careerLevelFilter || 'N/A')
+  });
+
+  if (format === 'zip') {
+    const zip = new JSZip();
+    const usedFiles = new Set();
+    let totalRows = 0;
+
+    for (const item of validItems) {
+      const job = await Job.findById(item.jobId).select('name nameAr').lean();
+      if (!job) continue;
+      const jobName = job.nameAr || job.name || 'Job';
+      const careerLevel = (item.careerLevel || '').trim();
+      const rawQty = Number(item.quantity);
+      const limitQty = rawQty > 0 ? Math.min(Math.floor(rawQty), 2000) : 2000;
+
+      const matchQuery = buildBulkTitleQuery(job._id, careerLevel, availability);
+      const candidates = await Candidate.find(matchQuery)
+        .select('fullName phone careerLevel desiredJobId')
+        .populate('desiredJobId', 'name nameAr')
+        .sort({ createdAt: -1 })
+        .limit(limitQty)
+        .lean();
+
+      const rows = candidates.map((c) => formatRow(c, jobName, careerLevel));
+      totalRows += rows.length;
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(
+        rows.length > 0 ? rows : [{ 'ملاحظة': `لا يوجد مرشحون لمسمى ${jobName}${careerLevel ? ` بمستوى ${careerLevel}` : ''}` }]
+      );
+      XLSX.utils.book_append_sheet(wb, ws, getSafeAdminSheetName(jobName, 'المرشحون'));
+      const singleBuffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+
+      let baseFile = `${jobName.replace(/[/\\?%*:|"<>]/g, '_')}${careerLevel ? `_${careerLevel.replace(/[/\\?%*:|"<>]/g, '_')}` : ''}`;
+      let fileName = `${baseFile}.xlsx`;
+      let counter = 1;
+      while (usedFiles.has(fileName)) {
+        fileName = `${baseFile}_${counter++}.xlsx`;
+      }
+      usedFiles.add(fileName);
+      zip.file(fileName, singleBuffer);
+    }
+
+    const zipBuffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+    if (adminUser) {
+      await logActivity({
+        actorId: adminUser._id,
+        actorRole: 'admin',
+        action: 'EXPORT_CREATED',
+        entityType: 'Candidate',
+        metadata: { format: 'zip', titlesCount: validItems.length, count: totalRows },
+        req
+      }).catch(() => {});
+    }
+
+    return {
+      data: zipBuffer,
+      contentType: 'application/zip',
+      filename: `asher_admin_bulk_archive_${nowStr}.zip`
+    };
+  }
+
+  const workbook = XLSX.utils.book_new();
+  const combinedRows = [];
+  const usedSheetNames = new Set();
+
+  for (const item of validItems) {
+    const job = await Job.findById(item.jobId).select('name nameAr').lean();
+    if (!job) continue;
+    const jobName = job.nameAr || job.name || 'Job';
+    const careerLevel = (item.careerLevel || '').trim();
+    const rawQty = Number(item.quantity);
+    const limitQty = rawQty > 0 ? Math.min(Math.floor(rawQty), 2000) : 2000;
+
+    const matchQuery = buildBulkTitleQuery(job._id, careerLevel, availability);
+    const candidates = await Candidate.find(matchQuery)
+      .select('fullName phone careerLevel desiredJobId')
+      .populate('desiredJobId', 'name nameAr')
+      .sort({ createdAt: -1 })
+      .limit(limitQty)
+      .lean();
+
+    const rows = candidates.map((c) => formatRow(c, jobName, careerLevel));
+
+    if (format === 'multi_sheet') {
+      let sheetName = getSafeAdminSheetName(jobName, 'مرشحون');
+      let counter = 1;
+      while (usedSheetNames.has(sheetName)) {
+        sheetName = `${sheetName.slice(0, 26)}_${counter++}`;
+      }
+      usedSheetNames.add(sheetName);
+      const ws = XLSX.utils.json_to_sheet(
+        rows.length > 0 ? rows : [{ 'ملاحظة': `لا يوجد مرشحون لمسمى ${jobName}${careerLevel ? ` بمستوى ${careerLevel}` : ''}` }]
+      );
+      XLSX.utils.book_append_sheet(workbook, ws, sheetName);
+    }
+    combinedRows.push(...rows);
+  }
+
+  if (format === 'single_sheet' || format === 'single_sheet_categorized') {
+    const ws = XLSX.utils.json_to_sheet(
+      combinedRows.length > 0 ? combinedRows : [{ 'ملاحظة': 'لا يوجد مرشحون مطابقون' }]
+    );
+    XLSX.utils.book_append_sheet(workbook, ws, 'كافة المرشحين');
+  }
+
+  const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+  if (adminUser) {
+    await logActivity({
+      actorId: adminUser._id,
+      actorRole: 'admin',
+      action: 'EXPORT_CREATED',
+      entityType: 'Candidate',
+      metadata: { format, titlesCount: validItems.length, count: combinedRows.length },
+      req
+    }).catch(() => {});
+  }
+
+  return {
+    data: buffer,
+    contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    filename: `asher_admin_bulk_${format === 'multi_sheet' ? 'multisheet' : 'combined'}_${nowStr}.xlsx`
   };
 }
 
@@ -1041,6 +1277,8 @@ module.exports = {
   getDashboardMetrics,
   listCandidatesForAdmin,
   exportCandidatesForAdmin,
+  previewBulkCandidatesForAdmin,
+  bulkExportCandidatesForAdmin,
   getCandidateByIdAdmin,
   updateCandidateAdmin,
   updateCandidateStatus,

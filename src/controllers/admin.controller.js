@@ -40,6 +40,28 @@ async function exportCandidates(req, res, next) {
   }
 }
 
+async function previewBulkCandidates(req, res, next) {
+  try {
+    const result = await adminService.previewBulkCandidatesForAdmin(req.body?.items, {
+      availability: req.body?.availability
+    });
+    return successResponse(res, result, 'Bulk candidate preview generated');
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function bulkExportCandidates(req, res, next) {
+  try {
+    const result = await adminService.bulkExportCandidatesForAdmin(req.body, req.user, req);
+    res.setHeader('Content-Type', result.contentType);
+    res.setHeader('Content-Disposition', `attachment; filename="${result.filename}"`);
+    return res.send(result.data);
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function updateCandidate(req, res, next) {
   try {
     const candidate = await adminService.updateCandidateAdmin(req.params.id, req.body, req.user, req);
@@ -807,6 +829,8 @@ module.exports = {
   searchMainCandidates,
   executeCandidateImport,
   exportCandidates,
+  previewBulkCandidates,
+  bulkExportCandidates,
   getCandidatesWithoutJobTitle: async function(req, res, next) {
     try {
       const result = await adminService.getCandidatesWithoutJobTitle();
