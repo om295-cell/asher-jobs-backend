@@ -162,6 +162,9 @@ async function getDashboardMetrics() {
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
 
+  const AdminNotification = require('../models/AdminNotification');
+  const { RecommendationRequest } = require('../models/RecommendationRequest');
+
   const [
     totalCandidates,
     availableCandidates,
@@ -171,6 +174,10 @@ async function getDashboardMetrics() {
     activeSubscriptions,
     pendingReports,
     totalRequests,
+    pendingRecommendations,
+    unreadNotifications,
+    totalJobs,
+    totalCategories,
     candidatesToday,
     companiesToday,
     candidatesByAvailability,
@@ -184,6 +191,10 @@ async function getDashboardMetrics() {
     Company.countDocuments({ subscriptionStatus: 'active', isDeleted: false }),
     CandidateReport.countDocuments({ status: 'Open' }),
     RecruitmentRequest.countDocuments(),
+    RecommendationRequest.countDocuments({ status: { $in: ['pending', 'phone_duplicate_pending'] } }).catch(() => 0),
+    AdminNotification.countDocuments({ status: 'unread', isArchived: false }).catch(() => 0),
+    Job.countDocuments({ isActive: true }).catch(() => 0),
+    JobCategory.countDocuments({ isActive: true, systemGenerated: { $ne: true } }).catch(() => 0),
     Candidate.countDocuments({ createdAt: { $gte: startOfToday }, isDeleted: false }),
     Company.countDocuments({ createdAt: { $gte: startOfToday }, isDeleted: false }),
     Candidate.aggregate([
@@ -216,7 +227,6 @@ async function getDashboardMetrics() {
   ]);
 
   return {
-    cartDiagnostic,
     totalCandidates,
     availableCandidates,
     totalCompanies,
@@ -225,6 +235,10 @@ async function getDashboardMetrics() {
     activeSubscriptions,
     pendingReports,
     totalRequests,
+    pendingRecommendations,
+    unreadNotifications,
+    totalJobs,
+    totalCategories,
     candidatesToday,
     companiesToday,
     candidatesByAvailability: candidatesByAvailability.reduce((acc, curr) => {
