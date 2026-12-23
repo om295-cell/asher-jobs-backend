@@ -8,9 +8,139 @@ const RecruitmentRequest = require('../models/RecruitmentRequest');
 const CandidateReport = require('../models/CandidateReport');
 const Subscription = require('../models/Subscription');
 const SystemSetting = require('../models/SystemSetting');
+const XLSX = require('xlsx');
+const { stringify } = require('csv-stringify/sync');
 const { getPagination, formatPagination } = require('../utils/pagination');
 const { logActivity } = require('./activity.service');
 const { escapeRegex } = require('../middleware/sanitize.middleware');
+
+function sanitizeExportCell(val) {
+  if (val === null || val === undefined) return '';
+  if (typeof val !== 'string') return val;
+  const trimmed = val.trim();
+  if (/^[=+\-@\t\r]/.test(trimmed)) {
+    return `'${val}`;
+  }
+  return val;
+}
+
+function buildAdminCandidateFilter(queryParams = {}) {
+  const filter = { isDeleted: false };
+
+  const {
+    jobId,
+    desiredJobId,
+    categoryId,
+    careerLevel,
+    governorate,
+    area,
+    availability,
+    availabilityStatus,
+    accountStatus,
+    minExperience,
+    maxExperience,
+    minExp,
+    maxExp,
+    keyword
+  } = queryParams;
+
+  const andClauses = [];
+  const effectiveJobId = jobId || desiredJobId;
+  const cleanLevel = typeof careerLevel === 'string' && careerLevel !== 'ALL' ? careerLevel.trim() : '';
+
+  if (effectiveJobId && effectiveJobId !== 'ALL') {
+    if (mongoose.Types.ObjectId.isValid(effectiveJobId)) {
+      const jidObj = new mongoose.Types.ObjectId(effectiveJobId);
+      if (cleanLevel) {
+        andClauses.push({
+          $or: [
+            { desiredJobId: jidObj, careerLevel: cleanLevel },
+            { secondJobId: jidObj, secondCareerLevel: cleanLevel },
+            { thirdJobId: jidObj, thirdCareerLevel: cleanLevel },
+            { desiredJobs: { $elemMatch: { jobId: jidObj, careerLevel: cleanLevel } } }
+          ]
+        });
+      } else {
+        andClauses.push({
+          $or: [
+            { desiredJobId: jidObj },
+            { secondJobId: jidObj },
+            { thirdJobId: jidObj },
+            { 'desiredJobs.jobId': jidObj }
+          ]
+        });
+      }
+    } else {
+      andClauses.push({ desiredJobId: effectiveJobId });
+    }
+  } else if (cleanLevel) {
+    andClauses.push({
+      $or: [
+        { careerLevel: cleanLevel },
+        { secondCareerLevel: cleanLevel },
+        { thirdCareerLevel: cleanLevel },
+        { 'desiredJobs.careerLevel': cleanLevel }
+      ]
+    });
+  }
+
+  if (categoryId && categoryId !== 'ALL') {
+    if (mongoose.Types.ObjectId.isValid(categoryId)) {
+      filter.categoryId = new mongoose.Types.ObjectId(categoryId);
+    } else {
+      filter.categoryId = categoryId;
+    }
+  }
+
+  const effectiveAvailability = availability || availabilityStatus;
+  if (effectiveAvailability && effectiveAvailability !== 'ALL') {
+    filter.availabilityStatus = effectiveAvailability;
+  }
+  if (accountStatus && accountStatus !== 'ALL') {
+    filter.accountStatus = accountStatus;
+  }
+  if (governorate && governorate !== 'ALL' && governorate.trim()) {
+    filter.governorate = new RegExp(escapeRegex(governorate.trim()), 'i');
+  }
+  if (area && area !== 'ALL' && area.trim()) {
+    filter.area = new RegExp(escapeRegex(area.trim()), 'i');
+  }
+
+  const effectiveMinExp = minExperience !== undefined && minExperience !== '' ? minExperience : minExp;
+  const effectiveMaxExp = maxExperience !== undefined && maxExperience !== '' ? maxExperience : maxExp;
+  if ((effectiveMinExp !== undefined && effectiveMinExp !== '') || (effectiveMaxExp !== undefined && effectiveMaxExp !== '')) {
+    filter.yearsOfExperience = {};
+    if (effectiveMinExp !== undefined && effectiveMinExp !== '') {
+      filter.yearsOfExperience.$gte = Number(effectiveMinExp);
+    }
+    if (effectiveMaxExp !== undefined && effectiveMaxExp !== '') {
+      filter.yearsOfExperience.$lte = Number(effectiveMaxExp);
+    }
+  }
+
+  if (keyword && keyword.trim()) {
+    const kw = keyword.trim();
+    const regex = new RegExp(escapeRegex(kw), 'i');
+    andClauses.push({
+      $or: [
+        { fullName: regex },
+        { phone: regex },
+        { phoneNormalized: regex },
+        { email: regex },
+        { area: regex },
+        { governorate: regex },
+        { qualification: regex },
+        { skills: { $in: [regex] } }
+      ]
+    });
+  }
+
+  if (andClauses.length > 0) {
+    filter.$and = andClauses;
+  }
+
+  return filter;
+}
 
 async function getDashboardMetrics() {
   const startOfToday = new Date();
@@ -91,81 +221,132 @@ async function getDashboardMetrics() {
 
 async function listCandidatesForAdmin(queryParams) {
   const { page, limit, skip } = getPagination(queryParams, 20);
-  const filter = { isDeleted: false };
+  const filter = buildAdminCandidateFilter(queryParams);
+  const effectiveJobId = queryParams.jobId || queryParams.desiredJobId;
+  const isJobValid = effectiveJobId && effectiveJobId !== 'ALL' && mongoose.Types.ObjectId.isValid(effectiveJobId);
+  const targetJobObjId = isJobValid ? new mongoose.Types.ObjectId(effectiveJobId) : null;
 
-  const {
-    jobId,
-    categoryId,
-    governorate,
-    area,
-    availability,
-    accountStatus,
-    keyword
-  } = queryParams;
+  let items;
+  let total;
 
-  const andClauses = [];
-  if (jobId && jobId !== 'ALL') {
-    if (mongoose.Types.ObjectId.isValid(jobId)) {
-      const jidObj = new mongoose.Types.ObjectId(jobId);
-      andClauses.push({
-        $or: [
-          { desiredJobId: jidObj },
-          { secondJobId: jidObj },
-          { thirdJobId: jidObj },
-          { 'desiredJobs.jobId': jidObj }
-        ]
-      });
-    } else {
-      andClauses.push({ desiredJobId: jobId });
-    }
+  if (targetJobObjId) {
+    const [rawItems, count] = await Promise.all([
+      Candidate.aggregate([
+        { $match: filter },
+        {
+          $addFields: {
+            matchPriority: {
+              $cond: [
+                { $eq: ['$desiredJobId', targetJobObjId] },
+                1,
+                {
+                  $cond: [
+                    { $eq: ['$secondJobId', targetJobObjId] },
+                    2,
+                    {
+                      $cond: [
+                        { $eq: ['$thirdJobId', targetJobObjId] },
+                        3,
+                        4
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        { $sort: { matchPriority: 1, createdAt: -1 } },
+        { $skip: skip },
+        { $limit: limit }
+      ]),
+      Candidate.countDocuments(filter)
+    ]);
+
+    total = count;
+    items = await Candidate.populate(rawItems, [
+      { path: 'desiredJobId', select: 'name nameAr' },
+      { path: 'secondJobId', select: 'name nameAr' },
+      { path: 'thirdJobId', select: 'name nameAr' },
+      { path: 'categoryId', select: 'name nameAr' },
+      { path: 'userId', select: 'role accountStatus isBlocked email phone' },
+      { path: 'invitedBy', select: 'fullName phone' }
+    ]);
+  } else {
+    const [rawItems, count] = await Promise.all([
+      Candidate.find(filter)
+        .populate('desiredJobId', 'name nameAr')
+        .populate('secondJobId', 'name nameAr')
+        .populate('thirdJobId', 'name nameAr')
+        .populate('categoryId', 'name nameAr')
+        .populate('userId', 'role accountStatus isBlocked email phone')
+        .populate('invitedBy', 'fullName phone')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Candidate.countDocuments(filter)
+    ]);
+    items = rawItems;
+    total = count;
   }
-
-  if (categoryId && categoryId !== 'ALL') {
-    if (mongoose.Types.ObjectId.isValid(categoryId)) {
-      filter.categoryId = new mongoose.Types.ObjectId(categoryId);
-    } else {
-      filter.categoryId = categoryId;
-    }
-  }
-  if (availability && availability !== 'ALL') filter.availabilityStatus = availability;
-  if (accountStatus && accountStatus !== 'ALL') filter.accountStatus = accountStatus;
-  if (governorate && governorate !== 'ALL') filter.governorate = new RegExp(escapeRegex(governorate.trim()), 'i');
-  if (area && area !== 'ALL') filter.area = new RegExp(escapeRegex(area.trim()), 'i');
-
-  if (keyword && keyword.trim()) {
-    const kw = keyword.trim();
-    const regex = new RegExp(escapeRegex(kw), 'i');
-    andClauses.push({
-      $or: [
-        { fullName: regex },
-        { phone: regex },
-        { phoneNormalized: regex },
-        { email: regex },
-        { area: regex }
-      ]
-    });
-  }
-
-  if (andClauses.length > 0) {
-    filter.$and = andClauses;
-  }
-
-  const [items, total] = await Promise.all([
-    Candidate.find(filter)
-      .populate('desiredJobId', 'name nameAr')
-      .populate('categoryId', 'name nameAr')
-      .populate('userId', 'role accountStatus isBlocked email phone')
-      .populate('invitedBy', 'fullName phone')
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .lean(),
-    Candidate.countDocuments(filter)
-  ]);
 
   return {
     items,
     pagination: formatPagination(total, page, limit)
+  };
+}
+
+async function exportCandidatesForAdmin(queryParams = {}, adminUser = null, req = null) {
+  const filter = buildAdminCandidateFilter(queryParams);
+  const requestedLimit = parseInt(queryParams.limit, 10);
+  const limit = requestedLimit && requestedLimit > 0 ? Math.min(requestedLimit, 5000) : 1000;
+  const format = (queryParams.format || 'xlsx').toLowerCase() === 'csv' ? 'csv' : 'xlsx';
+
+  const candidates = await Candidate.find(filter)
+    .select('fullName phone desiredJobId careerLevel')
+    .populate('desiredJobId', 'name nameAr')
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .lean();
+
+  // Strictly ONLY the 4 collected fields
+  const rows = candidates.map((c) => ({
+    'اسم المرشح': sanitizeExportCell(c.fullName || 'N/A'),
+    'رقم الهاتف': sanitizeExportCell(c.phone || 'N/A'),
+    'المسمى الوظيفي': sanitizeExportCell(c.desiredJobId ? (c.desiredJobId.nameAr || c.desiredJobId.name) : 'N/A'),
+    'مستوى الخبرة': sanitizeExportCell(c.careerLevel || 'N/A')
+  }));
+
+  if (adminUser) {
+    await logActivity({
+      actorId: adminUser._id,
+      actorRole: 'admin',
+      action: 'EXPORT_CREATED',
+      entityType: 'Candidate',
+      metadata: { format, count: rows.length, queryParams },
+      req
+    }).catch(() => {});
+  }
+
+  const dateStr = new Date().toISOString().slice(0, 10);
+  if (format === 'csv') {
+    const csvData = '\ufeff' + stringify(rows, { header: true });
+    return {
+      data: csvData,
+      contentType: 'text/csv; charset=utf-8',
+      filename: `asher_admin_candidates_${dateStr}.csv`
+    };
+  }
+
+  const worksheet = XLSX.utils.json_to_sheet(rows);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, 'Candidates');
+  const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+  return {
+    data: buffer,
+    contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    filename: `asher_admin_candidates_${dateStr}.xlsx`
   };
 }
 
@@ -859,6 +1040,7 @@ async function updateRequestStatusAdmin(requestId, status, notes = '') {
 module.exports = {
   getDashboardMetrics,
   listCandidatesForAdmin,
+  exportCandidatesForAdmin,
   getCandidateByIdAdmin,
   updateCandidateAdmin,
   updateCandidateStatus,
