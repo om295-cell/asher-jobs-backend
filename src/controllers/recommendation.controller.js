@@ -155,6 +155,20 @@ async function resolveConflict(req, res, next) {
   }
 }
 
+/**
+ * PATCH /api/recommendations/admin/:id/people/:personIndex
+ * Admin: Edit any person's details (name, phone, job titles, career levels) inside a request
+ */
+async function adminUpdatePerson(req, res, next) {
+  try {
+    const { id, personIndex } = req.params;
+    const updatedRequest = await recommendationService.adminUpdateRequestPerson(id, personIndex, req.body || {});
+    return successResponse(res, updatedRequest, 'تم تحديث بيانات المرشح داخل الطلب بنجاح');
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   checkPhone,
   submitRecommendation,
@@ -162,5 +176,6 @@ module.exports = {
   adminList,
   adminGet,
   adminUpdateStatus,
+  adminUpdatePerson,
   resolveConflict
 };

@@ -4,7 +4,7 @@ const adminNotificationSchema = new mongoose.Schema(
   {
     type: {
       type: String,
-      enum: ['CHAIN_LINKED_RECOMMENDATION', 'PHONE_CONFLICT_DIFFERENT_NAMES', 'GENERAL'],
+      enum: ['CHAIN_LINKED_RECOMMENDATION', 'PHONE_CONFLICT_DIFFERENT_NAMES', 'INSTAPAY_PAYMENT_CLICK', 'GENERAL'],
       required: true,
       index: true
     },
@@ -70,6 +70,25 @@ const adminNotificationSchema = new mongoose.Schema(
         newSubmitterName: String,
         newSubmitterPhone: String,
         recommendationsCount: Number
+      },
+      instapayClick: {
+        companyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Company', default: null },
+        userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+        companyName: { type: String, default: '' },
+        contactPerson: { type: String, default: '' },
+        email: { type: String, default: '' },
+        phone: { type: String, default: '' },
+        governorate: { type: String, default: '' },
+        area: { type: String, default: '' },
+        currentPlan: { type: String, default: '' },
+        currentStatus: { type: String, default: '' },
+        requestedPlan: { type: String, default: '' },
+        billingMonths: { type: Number, default: 1 },
+        amountEgp: { type: Number, default: 0 },
+        paymentUrl: { type: String, default: '' },
+        orderId: { type: String, default: '' },
+        clickedAt: { type: Date, default: null },
+        ip: { type: String, default: '' }
       },
       resolution: {
         action: {

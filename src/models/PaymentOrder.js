@@ -31,8 +31,8 @@ const paymentOrderSchema = new mongoose.Schema(
     // Gateway indicator
     paymentGateway: {
       type: String,
-      enum: ['fawry', 'paymob'],
-      default: 'fawry'
+      enum: ['instapay', 'fawry', 'paymob'],
+      default: 'instapay'
     },
     // Fawry fields
     fawryRefNumber: { type: String, default: null, index: true },

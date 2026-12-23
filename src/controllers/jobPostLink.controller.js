@@ -335,6 +335,7 @@ async function adminList(req, res, next) {
       };
     });
 
+    const totalPages = Math.ceil(total / limitNum) || 1;
     return res.status(200).json({
       success: true,
       data: items,
@@ -342,7 +343,9 @@ async function adminList(req, res, next) {
         page: pageNum,
         limit: limitNum,
         total,
-        totalPages: Math.ceil(total / limitNum)
+        pages: totalPages,
+        totalPages,
+        hasMore: pageNum < totalPages
       }
     });
   } catch (err) {

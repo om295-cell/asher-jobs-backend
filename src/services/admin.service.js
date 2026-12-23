@@ -185,10 +185,10 @@ async function getDashboardMetrics() {
   ] = await Promise.all([
     Candidate.countDocuments({ isDeleted: false }),
     Candidate.countDocuments({ availabilityStatus: 'Available', isDeleted: false, accountStatus: 'active' }),
-    Company.countDocuments({ isDeleted: false }),
-    Company.countDocuments({ verificationStatus: 'Pending', isDeleted: false }),
-    Company.countDocuments({ verificationStatus: 'Approved', isDeleted: false }),
-    Company.countDocuments({ subscriptionStatus: 'active', isDeleted: false }),
+    Company.countDocuments({ isDeleted: { $ne: true } }),
+    Company.countDocuments({ verificationStatus: 'Pending', isDeleted: { $ne: true } }),
+    Company.countDocuments({ verificationStatus: 'Approved', isDeleted: { $ne: true } }),
+    Company.countDocuments({ subscriptionStatus: 'active', isDeleted: { $ne: true } }),
     CandidateReport.countDocuments({ status: 'Open' }),
     RecruitmentRequest.countDocuments(),
     RecommendationRequest.countDocuments({ status: { $in: ['pending', 'phone_duplicate_pending'] } }).catch(() => 0),
@@ -600,6 +600,8 @@ async function bulkExportCandidatesForAdmin(payload = {}, adminUser = null, req 
   };
 }
 
+const { normalizeEgyptianPhone } = require('../utils/phoneNormalizer');
+
 async function updateCandidateAdmin(candidateId, updateData, adminUser, req) {
   const candidate = await Candidate.findById(candidateId);
   if (!candidate) {
@@ -608,7 +610,6 @@ async function updateCandidateAdmin(candidateId, updateData, adminUser, req) {
 
   const allowedFields = [
     'fullName',
-    'phone',
     'email',
     'governorate',
     'area',
@@ -617,6 +618,12 @@ async function updateCandidateAdmin(candidateId, updateData, adminUser, req) {
     'skills',
     'availabilityStatus',
     'accountStatus',
+    'profileStatus',
+    'careerLevel',
+    'secondCareerLevel',
+    'thirdCareerLevel',
+    'referredByName',
+    'referredByPhone',
     'adminNotes'
   ];
 
@@ -626,12 +633,121 @@ async function updateCandidateAdmin(candidateId, updateData, adminUser, req) {
     }
   });
 
+  // Handle phone change with Egyptian normalization & uniqueness guard
+  if (updateData.phone !== undefined && String(updateData.phone).trim()) {
+    const rawPhone = String(updateData.phone).trim();
+    const norm = normalizeEgyptianPhone(rawPhone);
+    const normalized = norm.isValid ? norm.normalized : rawPhone.replace(/\s+/g, '');
+
+    if (normalized !== candidate.phoneNormalized) {
+      const duplicate = await Candidate.findOne({
+        _id: { $ne: candidate._id },
+        phoneNormalized: normalized
+      }).select('_id fullName').lean();
+
+      if (duplicate) {
+        throw {
+          statusCode: 409,
+          message: `رقم الهاتف مسجل بالفعل لمرشح آخر (${duplicate.fullName}).`,
+          code: 'DUPLICATE_PHONE'
+        };
+      }
+      candidate.phoneNormalized = normalized;
+    }
+    candidate.phone = norm.isValid ? norm.local : rawPhone;
+
+    if (candidate.userId) {
+      await User.findByIdAndUpdate(candidate.userId, {
+        phone: candidate.phone,
+        phoneNormalized: candidate.phoneNormalized
+      }).catch(() => {});
+    }
+  }
+
+  // Handle primary, secondary, tertiary job titles and keep desiredJobs synced
+  const touchedJobs =
+    updateData.desiredJobId !== undefined ||
+    updateData.secondJobId !== undefined ||
+    updateData.thirdJobId !== undefined ||
+    updateData.careerLevel !== undefined ||
+    updateData.secondCareerLevel !== undefined ||
+    updateData.thirdCareerLevel !== undefined;
+
   if (updateData.desiredJobId) {
     const job = await Job.findById(updateData.desiredJobId);
     if (job) {
       candidate.desiredJobId = job._id;
-      candidate.categoryId = job.categoryId;
+      if (updateData.categoryId === undefined) {
+        candidate.categoryId = job.categoryId;
+      }
     }
+  }
+
+  if (updateData.secondJobId !== undefined) {
+    if (!updateData.secondJobId) {
+      candidate.secondJobId = null;
+      candidate.secondCareerLevel = '';
+    } else {
+      const job2 = await Job.findById(updateData.secondJobId);
+      if (job2) candidate.secondJobId = job2._id;
+    }
+  }
+
+  if (updateData.thirdJobId !== undefined) {
+    if (!updateData.thirdJobId) {
+      candidate.thirdJobId = null;
+      candidate.thirdCareerLevel = '';
+    } else {
+      const job3 = await Job.findById(updateData.thirdJobId);
+      if (job3) candidate.thirdJobId = job3._id;
+    }
+  }
+
+  if (updateData.categoryId) {
+    candidate.categoryId = updateData.categoryId;
+  }
+
+  if (touchedJobs) {
+    const jobIdsToLoad = [candidate.desiredJobId, candidate.secondJobId, candidate.thirdJobId].filter(Boolean);
+    const loadedJobs = await Job.find({ _id: { $in: jobIdsToLoad } }).select('name nameAr categoryId').lean();
+    const jobMap = new Map(loadedJobs.map((j) => [String(j._id), j]));
+
+    const syncedDesiredJobs = [];
+    if (candidate.desiredJobId && jobMap.has(String(candidate.desiredJobId))) {
+      const j = jobMap.get(String(candidate.desiredJobId));
+      syncedDesiredJobs.push({
+        jobId: j._id,
+        jobTitle: j.name || '',
+        jobTitleAr: j.nameAr || j.name || '',
+        careerLevel: candidate.careerLevel || '',
+        priority: 1
+      });
+    }
+    if (candidate.secondJobId && jobMap.has(String(candidate.secondJobId))) {
+      const j = jobMap.get(String(candidate.secondJobId));
+      syncedDesiredJobs.push({
+        jobId: j._id,
+        jobTitle: j.name || '',
+        jobTitleAr: j.nameAr || j.name || '',
+        careerLevel: candidate.secondCareerLevel || '',
+        priority: 2
+      });
+    }
+    if (candidate.thirdJobId && jobMap.has(String(candidate.thirdJobId))) {
+      const j = jobMap.get(String(candidate.thirdJobId));
+      syncedDesiredJobs.push({
+        jobId: j._id,
+        jobTitle: j.name || '',
+        jobTitleAr: j.nameAr || j.name || '',
+        careerLevel: candidate.thirdCareerLevel || '',
+        priority: 3
+      });
+    }
+    candidate.desiredJobs = syncedDesiredJobs;
+  }
+
+  if (updateData.yearsOfExperience !== undefined) {
+    candidate.yearsOfExperience = Math.max(0, Number(updateData.yearsOfExperience) || 0);
   }
 
   await candidate.save();
@@ -642,7 +758,7 @@ async function updateCandidateAdmin(candidateId, updateData, adminUser, req) {
     action: 'CANDIDATE_UPDATED_BY_ADMIN',
     entityType: 'Candidate',
     entityId: candidate._id,
-    metadata: { candidateName: candidate.fullName },
+    metadata: { candidateName: candidate.fullName, updatedFields: Object.keys(updateData || {}) },
     req
   });
 
@@ -732,7 +848,7 @@ async function softDeleteCandidate(candidateId, adminUser, req) {
 
 async function listCompaniesForAdmin(queryParams) {
   const { page, limit, skip } = getPagination(queryParams, 20);
-  const filter = { isDeleted: false };
+  const filter = { isDeleted: { $ne: true } };
 
   const { verificationStatus, subscriptionStatus, keyword } = queryParams;
 
@@ -1237,7 +1353,9 @@ async function updateSetting(key, value, description = '') {
 
 async function getCandidateByIdAdmin(candidateId) {
   const candidate = await Candidate.findById(candidateId)
-    .populate('desiredJobId', 'name nameAr')
+    .populate('desiredJobId', 'name nameAr categoryId')
+    .populate('secondJobId', 'name nameAr categoryId')
+    .populate('thirdJobId', 'name nameAr categoryId')
     .populate('categoryId', 'name nameAr')
     .populate('userId', 'role accountStatus isBlocked email phone')
     .populate('invitedBy', 'fullName phone')

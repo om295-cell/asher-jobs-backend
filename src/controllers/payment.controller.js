@@ -1,9 +1,109 @@
 const Company = require('../models/Company');
 const Subscription = require('../models/Subscription');
 const PaymentOrder = require('../models/PaymentOrder');
+const AdminNotification = require('../models/AdminNotification');
 const paymobService = require('../services/paymob.service');
 const fawryService = require('../services/fawry.service');
 const { successResponse, errorResponse } = require('../utils/response');
+
+const INSTAPAY_PAYMENT_URL = process.env.INSTAPAY_PAYMENT_URL || 'https://ipn.eg/S/omar7sn2/instapay/2AOsa8';
+
+function getClientIp(req) {
+  return (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || '';
+}
+
+async function calculatePlanSummary(planName, billingMonths = 1) {
+  const validPlans = ['Basic', 'Gold', 'Platinum'];
+  const validMonths = [1, 3, 6, 9, 12];
+
+  if (!validPlans.includes(planName) || !validMonths.includes(Number(billingMonths))) {
+    return null;
+  }
+
+  const plan = await Subscription.findOne({ planName, isActive: true }).lean();
+  if (!plan) return null;
+
+  const months = Number(billingMonths);
+  const basePrice = plan.priceEgp || plan.priceMonthlyEgp;
+  const now = new Date();
+  const isDiscountActive = Boolean(
+    (Number(plan.discountPct) > 0) &&
+    (!plan.discountStartsAt || new Date(plan.discountStartsAt) <= now) &&
+    (!plan.discountEndsAt || new Date(plan.discountEndsAt) >= now)
+  );
+
+  const planDiscountPct = isDiscountActive ? Math.min(100, Math.max(0, Number(plan.discountPct) || 0)) : 0;
+  const priceAfterPlanDiscount = basePrice * (1 - planDiscountPct / 100);
+
+  let cycleDiscountPct = 0;
+  if (months === 3)  cycleDiscountPct = 5;
+  if (months === 6)  cycleDiscountPct = 10;
+  if (months === 9)  cycleDiscountPct = 15;
+  if (months === 12) cycleDiscountPct = 20;
+
+  const totalBeforeCycleDiscount = priceAfterPlanDiscount * months;
+  const cycleDiscountAmount = Math.round(totalBeforeCycleDiscount * cycleDiscountPct / 100);
+  const totalAmountEgp = Math.max(0, Math.round(totalBeforeCycleDiscount - cycleDiscountAmount));
+  const totalBeforeAnyDiscount = basePrice * months;
+  const totalDiscountAmount = Math.max(0, totalBeforeAnyDiscount - totalAmountEgp);
+  const effectiveDiscountPct = totalBeforeAnyDiscount > 0 ? Math.round((totalDiscountAmount / totalBeforeAnyDiscount) * 100) : 0;
+
+  return {
+    plan,
+    summary: {
+      planName,
+      billingMonths: months,
+      basePricePerMonth: basePrice,
+      planDiscountPct,
+      planDiscountLabel: plan.discountLabel || '',
+      cycleDiscountPct,
+      discountPct: effectiveDiscountPct,
+      discountAmount: totalDiscountAmount,
+      totalAmountEgp
+    }
+  };
+}
+
+async function notifyAdminInstaPayClick({ req, company, summary, orderId = '' }) {
+  try {
+    const planLabel = summary?.planName
+      ? (summary.planName === 'Platinum' ? 'البلاتينية (Platinum)' : summary.planName === 'Gold' ? 'الذهبية (Gold)' : 'الأساسية (Basic)')
+      : 'دفع عام عبر إنستا باي';
+    const durationText = summary?.billingMonths ? ` — ${summary.billingMonths} ${summary.billingMonths === 1 ? 'شهر' : 'أشهر'}` : '';
+    const amountText = summary?.totalAmountEgp ? ` — ${summary.totalAmountEgp.toLocaleString('en-US')} ج.م` : '';
+
+    await AdminNotification.create({
+      type: 'INSTAPAY_PAYMENT_CLICK',
+      title: `نقر حساب "${company.companyName}" على رابط دفع إنستا باي`,
+      message: `قام حساب ${company.companyName} (${company.contactPerson || company.email || company.phone}) بالنقر على رابط الدفع عبر إنستا باي للباقة: ${planLabel}${durationText}${amountText}.`,
+      priority: 'high',
+      status: 'unread',
+      data: {
+        instapayClick: {
+          companyId: company._id,
+          userId: req.user?._id || null,
+          companyName: company.companyName || '',
+          contactPerson: company.contactPerson || '',
+          email: company.email || req.user?.email || '',
+          phone: company.phone || company.contactPersonPhone || req.user?.phone || '',
+          governorate: company.governorate || '',
+          area: company.area || '',
+          currentPlan: company.subscriptionPlan || '',
+          currentStatus: company.subscriptionStatus || 'inactive',
+          requestedPlan: summary?.planName || '',
+          billingMonths: summary?.billingMonths || 1,
+          amountEgp: summary?.totalAmountEgp || 0,
+          paymentUrl: INSTAPAY_PAYMENT_URL,
+          orderId: orderId ? String(orderId) : '',
+          clickedAt: new Date(),
+          ip: getClientIp(req)
+        }
+      }
+    });
+  } catch (err) {
+    console.error('[Payment/instapay] Failed to create admin notification:', err.message);
+  }
+}
 
 async function activateSubscriptionForOrder(order) {
   const startDate = order.paidAt ? new Date(order.paidAt) : new Date();
@@ -170,9 +270,48 @@ async function initiatePayment(req, res) {
     const totalDiscountAmount = Math.max(0, totalBeforeAnyDiscount - totalAmountEgp);
     const effectiveDiscountPct = totalBeforeAnyDiscount > 0 ? Math.round((totalDiscountAmount / totalBeforeAnyDiscount) * 100) : 0;
 
-    const activeGateway = (process.env.PAYMENT_GATEWAY || 'fawry').trim().toLowerCase();
+    const activeGateway = (process.env.PAYMENT_GATEWAY || 'instapay').trim().toLowerCase();
 
-    // Create internal order record
+    // Default active checkout: InstaPay link + Super Admin click notification
+    if (activeGateway === 'instapay' || activeGateway === 'paymob') {
+      const order = await PaymentOrder.create({
+        companyId: company._id,
+        userId: req.user._id,
+        planName,
+        billingMonths: months,
+        amountEgp: totalAmountEgp,
+        status: 'pending',
+        paymentGateway: 'instapay',
+        merchantRefNumber: null,
+        planSnapshot: plan
+      });
+      order.merchantRefNumber = order._id.toString();
+      await order.save();
+
+      const summary = {
+        planName,
+        billingMonths: months,
+        basePricePerMonth: basePrice,
+        planDiscountPct,
+        planDiscountLabel: plan.discountLabel || '',
+        cycleDiscountPct,
+        discountPct: effectiveDiscountPct,
+        discountAmount: totalDiscountAmount,
+        totalAmountEgp
+      };
+
+      await notifyAdminInstaPayClick({ req, company, summary, orderId: order._id });
+
+      return successResponse(res, {
+        orderId: order._id,
+        paymentUrl: INSTAPAY_PAYMENT_URL,
+        iframeUrl: INSTAPAY_PAYMENT_URL,
+        gateway: 'instapay',
+        summary
+      });
+    }
+
+    // Create internal order record (Fawry legacy option)
     const order = await PaymentOrder.create({
       companyId: company._id,
       userId: req.user._id,
@@ -617,9 +756,58 @@ async function getMyOrders(req, res) {
   }
 }
 
+// ─────────────────────────────────────────────────────────────
+// POST /payments/instapay-click
+// Records when an authenticated company clicks the InstaPay payment link
+// and immediately notifies the Super Admin with full account details.
+// ─────────────────────────────────────────────────────────────
+async function recordInstaPayClick(req, res) {
+  try {
+    const company = req.company;
+    const { planName, billingMonths = 1 } = req.body || {};
+
+    let summary = null;
+    let orderId = '';
+
+    if (planName) {
+      const calc = await calculatePlanSummary(planName, billingMonths);
+      if (calc) {
+        summary = calc.summary;
+        const order = await PaymentOrder.create({
+          companyId: company._id,
+          userId: req.user._id,
+          planName: summary.planName,
+          billingMonths: summary.billingMonths,
+          amountEgp: summary.totalAmountEgp,
+          status: 'pending',
+          paymentGateway: 'instapay',
+          merchantRefNumber: null,
+          planSnapshot: calc.plan
+        });
+        order.merchantRefNumber = order._id.toString();
+        await order.save();
+        orderId = order._id.toString();
+      }
+    }
+
+    await notifyAdminInstaPayClick({ req, company, summary, orderId });
+
+    return successResponse(res, {
+      paymentUrl: INSTAPAY_PAYMENT_URL,
+      gateway: 'instapay',
+      orderId,
+      summary
+    });
+  } catch (err) {
+    console.error('[Payment/instapay-click] Error:', err.message);
+    return errorResponse(res, 'فشل تسجيل طلب الدفع عبر إنستا باي. حاول مرة أخرى.', 500);
+  }
+}
+
 module.exports = {
   listPlans,
   initiatePayment,
+  recordInstaPayClick,
   handleWebhook,
   handleCallback,
   getMyOrders

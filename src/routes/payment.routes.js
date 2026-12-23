@@ -22,6 +22,7 @@ router.get('/fawry/callback', paymentController.handleCallback);
 router.use(authenticate, authorize('company'), requirePasswordChanged, requireApprovedCompany);
 
 router.post('/initiate', paymentInitiateLimiter, paymentController.initiatePayment);
+router.post('/instapay-click', paymentInitiateLimiter, paymentController.recordInstaPayClick);
 router.get('/my-orders', paymentController.getMyOrders);
 
 module.exports = router;

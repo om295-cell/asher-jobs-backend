@@ -69,6 +69,7 @@ async function listNotifications({
     AdminNotification.countDocuments({ isArchived: true })
   ]);
 
+  const totalPages = Math.ceil(total / pageSize) || 1;
   return {
     notifications,
     unreadCount,
@@ -78,7 +79,9 @@ async function listNotifications({
       page: pageNum,
       limit: pageSize,
       total,
-      totalPages: Math.ceil(total / pageSize) || 1
+      pages: totalPages,
+      totalPages,
+      hasMore: pageNum < totalPages
     }
   };
 }
@@ -87,12 +90,13 @@ async function listNotifications({
  * Returns badge counts for navbar
  */
 async function getBadgeCounts() {
-  const [unreadCount, activeCount, archivedCount, phoneConflictsCount, chainsCount] = await Promise.all([
+  const [unreadCount, activeCount, archivedCount, phoneConflictsCount, chainsCount, instapayClicksCount] = await Promise.all([
     AdminNotification.countDocuments({ isArchived: false, status: 'unread' }),
     AdminNotification.countDocuments({ isArchived: false }),
     AdminNotification.countDocuments({ isArchived: true }),
     AdminNotification.countDocuments({ isArchived: false, type: 'PHONE_CONFLICT_DIFFERENT_NAMES' }),
-    AdminNotification.countDocuments({ isArchived: false, type: 'CHAIN_LINKED_RECOMMENDATION' })
+    AdminNotification.countDocuments({ isArchived: false, type: 'CHAIN_LINKED_RECOMMENDATION' }),
+    AdminNotification.countDocuments({ isArchived: false, type: 'INSTAPAY_PAYMENT_CLICK' })
   ]);
 
   return {
@@ -100,7 +104,8 @@ async function getBadgeCounts() {
     activeCount,
     archivedCount,
     phoneConflictsCount,
-    chainsCount
+    chainsCount,
+    instapayClicksCount
   };
 }
 

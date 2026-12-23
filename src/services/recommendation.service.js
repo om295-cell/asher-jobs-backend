@@ -1020,13 +1020,16 @@ async function adminListRequests({ page = 1, limit = 15, status = '', search = '
     statusCounts.total += c.count;
   });
 
+  const totalPages = Math.ceil(total / pageLimit) || 1;
   return {
     requests,
     pagination: {
       page: parseInt(page, 10),
       limit: pageLimit,
       total,
-      totalPages: Math.ceil(total / pageLimit)
+      pages: totalPages,
+      totalPages,
+      hasMore: parseInt(page, 10) < totalPages
     },
     statusCounts
   };
@@ -1199,6 +1202,155 @@ async function adminUpdateRequestStatus(id, { status, adminNotes = '' }, adminUs
   };
 }
 
+/**
+ * Admin: Update any data for a specific person inside a recommendation / quick-apply request.
+ * Also syncs the linked Candidate record if one already exists.
+ */
+async function adminUpdateRequestPerson(requestId, personIndex, payload = {}) {
+  const request = await RecommendationRequest.findById(requestId);
+  if (!request) {
+    throw { statusCode: 404, message: 'طلب الترشيح غير موجود', code: 'NOT_FOUND' };
+  }
+
+  const idx = parseInt(personIndex, 10);
+  if (Number.isNaN(idx) || idx < 0 || idx >= (request.people?.length || 0)) {
+    throw { statusCode: 400, message: 'رقم المرشح داخل الطلب غير صالح', code: 'INVALID_PERSON_INDEX' };
+  }
+
+  const person = request.people[idx];
+  const oldPhoneNormalized = person.phoneNormalized;
+
+  if (payload.fullName !== undefined) {
+    const trimmed = String(payload.fullName || '').trim().replace(/\s+/g, ' ');
+    if (trimmed.length < 2 || trimmed.length > 70) {
+      throw { statusCode: 400, message: 'يرجى إدخال اسم صحيح (حرفين على الأقل).', code: 'INVALID_NAME' };
+    }
+    person.fullName = trimmed;
+  }
+
+  if (payload.phone !== undefined) {
+    const rawPhone = String(payload.phone || '').trim();
+    const norm = normalizeEgyptianPhone(rawPhone);
+    if (!norm.isValid) {
+      throw { statusCode: 400, message: 'رقم الهاتف غير صالح. يجب أن يكون مصرياً مكوناً من 11 رقماً.', code: 'INVALID_PHONE' };
+    }
+    person.phone = norm.local;
+    person.phoneNormalized = norm.normalized;
+  }
+
+  // Update titles (supports up to 3 standardized titles)
+  let resolvedTitles = null;
+  if (Array.isArray(payload.titles)) {
+    const cleaned = payload.titles
+      .filter((t) => t && t.jobId && mongoose.Types.ObjectId.isValid(t.jobId))
+      .slice(0, 3);
+
+    if (cleaned.length === 0) {
+      throw { statusCode: 400, message: 'يجب اختيار مسمى وظيفي واحد على الأقل.', code: 'JOB_TITLE_REQUIRED' };
+    }
+
+    const jobIds = cleaned.map((t) => t.jobId);
+    const jobDocs = await Job.find({ _id: { $in: jobIds } }).select('name nameAr categoryId').lean();
+    const jobMap = new Map(jobDocs.map((j) => [String(j._id), j]));
+
+    resolvedTitles = cleaned
+      .map((t, i) => {
+        const jobDoc = jobMap.get(String(t.jobId));
+        if (!jobDoc) return null;
+        const level = CAREER_LEVELS.includes(t.careerLevel) ? t.careerLevel : (person.careerLevel || CAREER_LEVELS[0]);
+        return {
+          jobId: jobDoc._id,
+          jobTitle: jobDoc.name || '',
+          jobTitleAr: jobDoc.nameAr || jobDoc.name || '',
+          careerLevel: level,
+          priority: i + 1,
+          categoryId: jobDoc.categoryId || null
+        };
+      })
+      .filter(Boolean);
+
+    if (resolvedTitles.length === 0) {
+      throw { statusCode: 400, message: 'المسميات الوظيفية المختارة غير موجودة.', code: 'JOB_NOT_FOUND' };
+    }
+
+    person.titles = resolvedTitles.map(({ categoryId, ...rest }) => rest);
+    person.jobId = resolvedTitles[0].jobId;
+    person.jobTitle = resolvedTitles[0].jobTitle;
+    person.jobTitleAr = resolvedTitles[0].jobTitleAr;
+    person.careerLevel = resolvedTitles[0].careerLevel;
+  } else if (payload.jobId || payload.careerLevel) {
+    if (payload.jobId) {
+      const jobDoc = await Job.findById(payload.jobId).select('name nameAr categoryId').lean();
+      if (!jobDoc) throw { statusCode: 400, message: 'المسمى الوظيفي غير موجود.', code: 'JOB_NOT_FOUND' };
+      person.jobId = jobDoc._id;
+      person.jobTitle = jobDoc.name || '';
+      person.jobTitleAr = jobDoc.nameAr || jobDoc.name || '';
+      if (person.titles?.length) {
+        person.titles[0].jobId = jobDoc._id;
+        person.titles[0].jobTitle = jobDoc.name || '';
+        person.titles[0].jobTitleAr = jobDoc.nameAr || jobDoc.name || '';
+      }
+    }
+    if (payload.careerLevel && CAREER_LEVELS.includes(payload.careerLevel)) {
+      person.careerLevel = payload.careerLevel;
+      if (person.titles?.length) {
+        person.titles[0].careerLevel = payload.careerLevel;
+      }
+    }
+  }
+
+  request.markModified('people');
+  await request.save();
+
+  // If a Candidate document was already created from this request, sync it too!
+  const linkedCandidate = await Candidate.findOne({
+    recommendationRequestId: request._id,
+    phoneNormalized: oldPhoneNormalized
+  });
+
+  if (linkedCandidate) {
+    linkedCandidate.fullName = person.fullName;
+    if (person.phoneNormalized !== linkedCandidate.phoneNormalized) {
+      const conflict = await Candidate.findOne({
+        _id: { $ne: linkedCandidate._id },
+        phoneNormalized: person.phoneNormalized
+      }).select('_id').lean();
+      if (!conflict) {
+        linkedCandidate.phone = person.phone;
+        linkedCandidate.phoneNormalized = person.phoneNormalized;
+        if (linkedCandidate.userId) {
+          await User.findByIdAndUpdate(linkedCandidate.userId, {
+            phone: person.phone,
+            phoneNormalized: person.phoneNormalized
+          }).catch(() => {});
+        }
+      }
+    }
+
+    const titlesToSync = person.titles?.length ? person.titles : [];
+    if (titlesToSync[0]) {
+      const primaryJob = await Job.findById(titlesToSync[0].jobId).select('categoryId').lean();
+      linkedCandidate.desiredJobId = titlesToSync[0].jobId;
+      linkedCandidate.careerLevel = titlesToSync[0].careerLevel;
+      if (primaryJob?.categoryId) linkedCandidate.categoryId = primaryJob.categoryId;
+    }
+    linkedCandidate.secondJobId = titlesToSync[1]?.jobId || null;
+    linkedCandidate.secondCareerLevel = titlesToSync[1]?.careerLevel || '';
+    linkedCandidate.thirdJobId = titlesToSync[2]?.jobId || null;
+    linkedCandidate.thirdCareerLevel = titlesToSync[2]?.careerLevel || '';
+    linkedCandidate.desiredJobs = titlesToSync.map((t, i) => ({
+      jobId: t.jobId,
+      jobTitle: t.jobTitle || '',
+      jobTitleAr: t.jobTitleAr || '',
+      careerLevel: t.careerLevel || '',
+      priority: i + 1
+    }));
+    await linkedCandidate.save();
+  }
+
+  return request.toObject();
+}
+
 module.exports = {
   CAREER_LEVELS,
   validateFullName,
@@ -1209,6 +1361,7 @@ module.exports = {
   adminListRequests,
   adminGetRequestById,
   adminUpdateRequestStatus,
+  adminUpdateRequestPerson,
   resolvePhoneConflict,
   createCandidatesFromRecommendationRequest
 };

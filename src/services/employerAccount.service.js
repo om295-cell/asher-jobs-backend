@@ -188,8 +188,8 @@ async function getEligibleVerifyingCompanies() {
     verificationMethod: 'manual',
     verificationStatus: 'Approved',
     accountStatus: 'active',
-    isBlocked: false,
-    isDeleted: false
+    isBlocked: { $ne: true },
+    isDeleted: { $ne: true }
   })
     .select('_id companyName contactPerson email')
     .sort({ companyName: 1 })
@@ -391,7 +391,7 @@ async function listEmployerAccounts(queryParams = {}) {
     sortOrder = 'desc'
   } = queryParams;
 
-  const filter = { isDeleted: false };
+  const filter = { isDeleted: { $ne: true } };
 
   if (accountType) filter.accountType = accountType;
   if (verificationMethod) filter.verificationMethod = verificationMethod;
@@ -461,13 +461,16 @@ async function listEmployerAccounts(queryParams = {}) {
     };
   });
 
+  const totalPages = Math.ceil(total / limitNum) || 1;
   return {
     accounts: enriched,
     pagination: {
       total,
       page: pageNum,
       limit: limitNum,
-      totalPages: Math.ceil(total / limitNum) || 1
+      pages: totalPages,
+      totalPages,
+      hasMore: pageNum < totalPages
     }
   };
 }
@@ -520,8 +523,8 @@ async function getAccountAnalytics(companyId) {
 /**
  * Activity ranking: sorts all accounts by activity metrics
  */
-async function getActivityRankings({ metric = 'activityScore', limit = 20 }) {
-  const companies = await Company.find({ isDeleted: false })
+async function getActivityRankings({ metric = 'activityScore', limit = 100 }) {
+  const companies = await Company.find({ isDeleted: { $ne: true } })
     .select('_id companyName contactPerson email subscriptionPlan searchesUsed exportsUsed viewsUsed accountStatus')
     .lean();
 
@@ -563,7 +566,7 @@ async function getActivityRankings({ metric = 'activityScore', limit = 20 }) {
     return b.activityScore - a.activityScore;
   });
 
-  return ranked.slice(0, parseInt(limit, 10) || 20);
+  return ranked.slice(0, parseInt(limit, 10) || 1000);
 }
 
 /**
@@ -572,23 +575,23 @@ async function getActivityRankings({ metric = 'activityScore', limit = 20 }) {
 async function getBulkEmployerAnalytics() {
   const [statusCounts, planCounts, typeCounts, methodCounts, totalsAgg] = await Promise.all([
     Company.aggregate([
-      { $match: { isDeleted: false } },
+      { $match: { isDeleted: { $ne: true } } },
       { $group: { _id: '$accountStatus', count: { $sum: 1 } } }
     ]),
     Company.aggregate([
-      { $match: { isDeleted: false } },
+      { $match: { isDeleted: { $ne: true } } },
       { $group: { _id: '$subscriptionPlan', count: { $sum: 1 } } }
     ]),
     Company.aggregate([
-      { $match: { isDeleted: false } },
+      { $match: { isDeleted: { $ne: true } } },
       { $group: { _id: '$accountType', count: { $sum: 1 } } }
     ]),
     Company.aggregate([
-      { $match: { isDeleted: false } },
+      { $match: { isDeleted: { $ne: true } } },
       { $group: { _id: '$verificationMethod', count: { $sum: 1 } } }
     ]),
     Company.aggregate([
-      { $match: { isDeleted: false } },
+      { $match: { isDeleted: { $ne: true } } },
       {
         $group: {
           _id: null,

@@ -24,6 +24,7 @@ function formatPagination(total, page, limit) {
     limit,
     total,
     pages,
+    totalPages: pages,
     hasMore: page < pages
   };
 }
