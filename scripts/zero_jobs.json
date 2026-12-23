@@ -1,0 +1,4224 @@
+[
+  {
+    "_id": "6ae334ceff2a39136b347d9d",
+    "name": "فني ألواح فوم بورد",
+    "nameAr": "فني ألواح فوم بورد",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 0,
+    "createdAt": "2026-10-29T11:58:06.104Z",
+    "updatedAt": "2026-10-29T11:58:06.104Z",
+    "__v": 0,
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae334ceff2a39136b347da2",
+    "name": "فني بديل رخام",
+    "nameAr": "فني بديل رخام",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 0,
+    "createdAt": "2026-10-29T11:58:06.572Z",
+    "updatedAt": "2026-10-29T11:58:06.572Z",
+    "__v": 0,
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae334cfff2a39136b347da7",
+    "name": "فني لامنيشن مسطحات",
+    "nameAr": "فني لامنيشن مسطحات",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 0,
+    "createdAt": "2026-10-29T11:58:07.043Z",
+    "updatedAt": "2026-10-29T11:58:07.043Z",
+    "__v": 0,
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae334cfff2a39136b347dac",
+    "name": "مدير مراجعة",
+    "nameAr": "مدير مراجعة",
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91a",
+      "name": "Accounting & Finance",
+      "nameAr": "محاسبة ومالية",
+      "isActive": true,
+      "sortOrder": 1
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 0,
+    "createdAt": "2026-10-29T11:58:07.523Z",
+    "updatedAt": "2026-10-29T11:58:07.523Z",
+    "__v": 0,
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1e9c",
+    "name": "Export Specialist",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "createdAt": "2026-10-29T21:00:08.600Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي تصدير",
+    "sortOrder": 7,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dbdf30b3d60e8dd8f86b",
+    "name": "Senior Export Manager (Food Industry)",
+    "nameAr": "مدير أول تصدير (صناعات غذائية)",
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 8,
+    "__v": 0,
+    "createdAt": "2026-10-22T09:48:15.334Z",
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ea2",
+    "name": "Interior Designer",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مصمم معماري داخلي وديكور",
+    "sortOrder": 19,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ea6",
+    "name": "Junior Technical Office Engineer",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس مكتب فني مبتدئ",
+    "sortOrder": 26,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ea8",
+    "name": "Sales Engineer",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس مبيعات",
+    "sortOrder": 29,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ea9",
+    "name": "After-Sales Service Engineer",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس خدمة ما بعد البيع",
+    "sortOrder": 30,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dbdf30b3d60e8dd8f939",
+    "name": "HORECA & Key Distributors Sales Manager",
+    "nameAr": "مدير مبيعات هوريكا وكبار الموزعين",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 36,
+    "__v": 0,
+    "createdAt": "2026-10-22T09:48:15.337Z",
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dbdf30b3d60e8dd8f93a",
+    "name": "Key Accounts & Wholesale Sales Manager",
+    "nameAr": "مدير مبيعات السلاسل الكبرى والجملة",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 37,
+    "__v": 0,
+    "createdAt": "2026-10-22T09:48:15.337Z",
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dbdf30b3d60e8dd8f966",
+    "name": "Translator / Simultaneous Interpreter",
+    "nameAr": "مترجم ومترجم فوري",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 43,
+    "__v": 0,
+    "createdAt": "2026-10-22T09:48:15.338Z",
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dbdf30b3d60e8dd8f967",
+    "name": "Subtitling & Media Specialist",
+    "nameAr": "أخصائي ترجمة ودبلجة",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 44,
+    "__v": 0,
+    "createdAt": "2026-10-22T09:48:15.338Z",
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dbdf30b3d60e8dd8f968",
+    "name": "Video Editor & Motion Designer",
+    "nameAr": "مونتير ومحرر فيديو",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 45,
+    "__v": 0,
+    "createdAt": "2026-10-22T09:48:15.338Z",
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dbdf30b3d60e8dd8f96c",
+    "name": "Professional Trainer",
+    "nameAr": "مدرب محترف",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 49,
+    "__v": 0,
+    "createdAt": "2026-10-22T09:48:15.338Z",
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1eac",
+    "name": "Bakery Chef",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "شيف مخبوزات وحلويات",
+    "sortOrder": 50,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1eaf",
+    "name": "Document Controller",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مراقب وثائق ومستندات",
+    "sortOrder": 54,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dbdf30b3d60e8dd8f973",
+    "name": "Online Community Moderator",
+    "nameAr": "مشرف محتوى ومنصات (Moderator)",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "sortOrder": 55,
+    "__v": 0,
+    "createdAt": "2026-10-22T09:48:15.339Z",
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1eb0",
+    "name": "Cost Controller",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91a",
+      "name": "Accounting & Finance",
+      "nameAr": "محاسبة ومالية",
+      "isActive": true,
+      "sortOrder": 1
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مراقب تكاليف",
+    "sortOrder": 56,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b86c",
+    "name": "Bank Teller",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "صراف / تيلر بنكي",
+    "sortOrder": 67,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1eb9",
+    "name": "Warehouse Worker",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "عامل مخازن",
+    "sortOrder": 76,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1eba",
+    "name": "Stock Controller",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مراقب حركة المخزون",
+    "sortOrder": 77,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ebb",
+    "name": "Inventory Controller",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مراقب مخزون",
+    "sortOrder": 78,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b86f",
+    "name": "Demand Planner",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي تخطيط الطلب",
+    "sortOrder": 79,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ebf",
+    "name": "Import Specialist",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي استيراد",
+    "sortOrder": 85,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ec0",
+    "name": "Export Manager",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير تصدير",
+    "sortOrder": 86,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ec1",
+    "name": "Customs Clearance Agent",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مخلص جمركي",
+    "sortOrder": 87,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd0c439d99a49235b5a9",
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "name": "Shipping Officer",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:53:15.950Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "موظف شحن وتوريدات",
+    "sortOrder": 88,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd0d439d99a49235b5aa",
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "name": "Senior Logistics Specialist",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:53:17.288Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي أول لوجستيات",
+    "sortOrder": 89,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b871",
+    "name": "Fleet Supervisor",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف حركة وسيارات",
+    "sortOrder": 90,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ec2",
+    "name": "Store Manager",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير متجر",
+    "sortOrder": 91,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd11439d99a49235b5af",
+    "name": "Assistant HR Manager",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:53:21.040Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مساعد مدير موارد بشرية",
+    "sortOrder": 94,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ec3",
+    "name": "HR Operations Manager",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير عمليات الموارد البشرية",
+    "sortOrder": 96,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd14439d99a49235b5b2",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "name": "Senior HR Specialist",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:53:24.563Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي أول موارد بشرية",
+    "sortOrder": 97,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd1a439d99a49235b5b7",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "name": "Talent Acquisition Specialist",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:53:30.049Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مسؤول استقطاب وتوظيف",
+    "sortOrder": 102,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd1b439d99a49235b5b9",
+    "name": "Payroll & HR Specialist",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:53:31.562Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي مرتبات وأجور",
+    "sortOrder": 104,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ec4",
+    "name": "Personnel Specialist",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي شؤون عاملين",
+    "sortOrder": 107,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b873",
+    "name": "Training Specialist",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي تدريب وتطوير",
+    "sortOrder": 110,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1eca",
+    "name": "CEO / General Manager",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "رئيس تنفيذي / مدير عام",
+    "sortOrder": 117,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd27439d99a49235b5c7",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "name": "Deputy Manager",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:53:43.470Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "نائب مدير",
+    "sortOrder": 118,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b874",
+    "name": "Operations Team Leader",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "قائد فريق العمليات",
+    "sortOrder": 122,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b876",
+    "name": "Water Plant Manager",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير محطة مياه",
+    "sortOrder": 124,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd31439d99a49235b5d2",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "Civil Construction Manager",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:53:53.034Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير إنشاءات مدنية",
+    "sortOrder": 129,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd3a439d99a49235b5db",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "HVAC Designer & Technical Office",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:02.595Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس تكييف وتبريد مكتب فني (HVAC)",
+    "sortOrder": 138,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ed5",
+    "name": "Maintenance & Operations Engineer (Ammonia)",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "createdAt": "2026-10-29T21:00:08.601Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس صيانة وتشغيل (أمونيا وتبريد)",
+    "sortOrder": 139,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd3d439d99a49235b5de",
+    "name": "Electrical Power Engineer",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:05.776Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس كهرباء باور وقوى",
+    "sortOrder": 141,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd40439d99a49235b5e1",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "Electrical BIM Engineer",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:07.957Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس نمذجة كهربائية (BIM)",
+    "sortOrder": 144,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd40439d99a49235b5e2",
+    "name": "Electrical Lead Engineer",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:08.623Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "رئيس فريق كهرباء",
+    "sortOrder": 145,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd43439d99a49235b5e4",
+    "name": "Sheet Metal Production Engineer",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:11.668Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس إنتاج صاج (Sheet Metal)",
+    "sortOrder": 147,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd46439d99a49235b5e6",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "Quantity Surveying Engineer (QS)",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:14.875Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس حصر كميات (QS)",
+    "sortOrder": 149,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd4b439d99a49235b5eb",
+    "name": "Senior Project Engineer",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:19.073Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس مشاريع أول",
+    "sortOrder": 154,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd4f439d99a49235b5ee",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "Irrigation & Drainage Engineer",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:23.460Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس ري وصرف صحي",
+    "sortOrder": 157,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ee0",
+    "name": "Surveying Manager",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير إدارة مساحة",
+    "sortOrder": 163,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd54439d99a49235b5f7",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "Land Surveyor",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:28.660Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس / أخصائي مساحة",
+    "sortOrder": 164,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ee2",
+    "name": "Draftsman",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "رسام هندسي",
+    "sortOrder": 166,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd57439d99a49235b5fa",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "Site Supervisor (Civil/Architectural)",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:31.029Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف تنفيذ مدني ومعماري",
+    "sortOrder": 167,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b880",
+    "name": "Construction Supervisor",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف تنفيذ إنشاءات وخرسانة",
+    "sortOrder": 168,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd58439d99a49235b5fc",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "Roads & Architecture Supervisor",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:32.541Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف معماري وطرق",
+    "sortOrder": 169,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd5c439d99a49235b601",
+    "name": "Mobile App Developer (Flutter)",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:36.067Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مطور تطبيقات موبايل (Flutter)",
+    "sortOrder": 174,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd5f439d99a49235b605",
+    "name": "Machine Learning / AI Engineer",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:39.276Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس ذكاء اصطناعي وتعلم الآلة",
+    "sortOrder": 178,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd60439d99a49235b606",
+    "name": "Embedded Systems Engineer",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:39.943Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس برمجيات ونظم مدمجة (Embedded)",
+    "sortOrder": 179,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ee4",
+    "name": "IT Director",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير تكنولوجيا المعلومات",
+    "sortOrder": 180,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd63439d99a49235b60a",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "IT Support Specialist",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:42.956Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي دعم فني (IT Support)",
+    "sortOrder": 183,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b883",
+    "name": "Network Administrator",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير ومسؤول شبكات",
+    "sortOrder": 184,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b884",
+    "name": "SOC Analyst",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "محلل مركز العمليات الأمنية (SOC)",
+    "sortOrder": 186,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ee5",
+    "name": "QHSE Manager",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير سلامة وجودة وبيئة (QHSE)",
+    "sortOrder": 187,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b886",
+    "name": "QA/QC Engineer",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس توكيد وضبط جودة (QA/QC)",
+    "sortOrder": 189,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b887",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "Architectural QC Engineer",
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس رقابة جودة معمارية",
+    "sortOrder": 190,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b889",
+    "name": "Laboratory & Quality Engineer",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مهندس معمل وجودة",
+    "sortOrder": 192,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd6c439d99a49235b615",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "name": "Lab Officer / Chemist",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:52.722Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مسؤول معمل وكيميائي",
+    "sortOrder": 194,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ee8",
+    "name": "Microbiologist",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي ميكروبيولوجي",
+    "sortOrder": 197,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd71439d99a49235b61b",
+    "name": "Quality Assurance Specialist",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:54:57.072Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي تأكيد جودة",
+    "sortOrder": 200,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1eeb",
+    "name": "Lab Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني معمل",
+    "sortOrder": 201,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1eed",
+    "name": "Fabric Inspection Worker",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "عامل فحص قماش",
+    "sortOrder": 203,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1eef",
+    "name": "Mechanical Maintenance Supervisor",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف صيانة ميكانيكية",
+    "sortOrder": 206,
+    "updatedAt": "2026-10-30T14:04:52.459Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ef1",
+    "name": "Mechanical Maintenance Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني صيانة ميكانيكية",
+    "sortOrder": 209,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ef2",
+    "name": "General Maintenance Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني صيانة عامة",
+    "sortOrder": 210,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ef4",
+    "name": "HVAC Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني تبريد وتكييف",
+    "sortOrder": 213,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd7b439d99a49235b62b",
+    "name": "Plumbing Technician",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:07.726Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني سباكة صحية",
+    "sortOrder": 214,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ef5",
+    "name": "Welding Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني لحام",
+    "sortOrder": 215,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ef6",
+    "name": "Hydraulics Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني هيدروليك",
+    "sortOrder": 216,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ef7",
+    "name": "Electronics Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني إلكترونيات",
+    "sortOrder": 217,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ef8",
+    "name": "Elevator Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني مصاعد",
+    "sortOrder": 218,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1ef9",
+    "name": "Boiler Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني غلايات",
+    "sortOrder": 219,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1efa",
+    "name": "Air Compressor Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني ضواغط هواء",
+    "sortOrder": 220,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1efb",
+    "name": "Machinery Operator Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني تشغيل ماكينات",
+    "sortOrder": 221,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b89b",
+    "name": "CNC Milling Operator & Programmer",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشغل ومبرمج فرايز وماكينات CNC",
+    "sortOrder": 222,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1efc",
+    "name": "CNC Laser Machine Operator",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشغل ماكينة ليزر CNC",
+    "sortOrder": 223,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b89d",
+    "name": "CNC Router Operator",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشغل ماكينة روتر CNC",
+    "sortOrder": 224,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1efd",
+    "name": "Plastic Injection Mold Fitter",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "براد اسطمبات حقن بلاستيك",
+    "sortOrder": 225,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd84439d99a49235b637",
+    "name": "Plastic Injection Technician",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:16.796Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني تشغيل ماكينات حقن بلاستيك",
+    "sortOrder": 226,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd85439d99a49235b638",
+    "name": "Plastic Extrusion Technician",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:17.463Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني سحب بلاستيك",
+    "sortOrder": 227,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1efe",
+    "name": "Carpentry Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني نجارة",
+    "sortOrder": 228,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1eff",
+    "name": "Blacksmith Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني حدادة",
+    "sortOrder": 229,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f00",
+    "name": "Alumetal Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني ألوميتال",
+    "sortOrder": 230,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd88439d99a49235b63c",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "name": "Painter Technician",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:20.480Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "نقاش / فني دهانات",
+    "sortOrder": 231,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd89439d99a49235b63d",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "name": "Sewing Technician",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:21.147Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني خياطة سنجر وكورديلا",
+    "sortOrder": 232,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f01",
+    "name": "Cutting Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني قص",
+    "sortOrder": 233,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f02",
+    "name": "Garment Finishing Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني تشطيب ملابس",
+    "sortOrder": 234,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f03",
+    "name": "Embroidery Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني تطريز",
+    "sortOrder": 235,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f04",
+    "name": "Textile Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني نسيج",
+    "sortOrder": 236,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f05",
+    "name": "Dyeing Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني صباغة",
+    "sortOrder": 237,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f06",
+    "name": "Printing Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني طباعة",
+    "sortOrder": 238,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f07",
+    "name": "Installation Technician",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "createdAt": "2026-10-29T21:00:08.602Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني تركيبات",
+    "sortOrder": 239,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b8a3",
+    "name": "Tire Repair Specialist",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني إصلاح كاوتش",
+    "sortOrder": 241,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b8a4",
+    "name": "Concrete Plant Operator",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشغل محطة ومضخة خرسانة",
+    "sortOrder": 242,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd91439d99a49235b648",
+    "name": "Reinforced Concrete Technician",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:29.344Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فني خرسانة مسلحة",
+    "sortOrder": 243,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd95439d99a49235b64f",
+    "name": "Head of Production Planning",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:33.023Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "رئيس قسم تخطيط إنتاج",
+    "sortOrder": 248,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b8a7",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "name": "Production Supervisor",
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف إنتاج",
+    "sortOrder": 249,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe8439d99a49235b8a8",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "name": "Garment Production Supervisor",
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:39.799Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف إنتاج ملابس",
+    "sortOrder": 250,
+    "updatedAt": "2026-11-01T11:52:04.645Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe9439d99a49235b8a9",
+    "name": "Automotive Production Supervisor",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:40.844Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف إنتاج سيارات",
+    "sortOrder": 251,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd97439d99a49235b653",
+    "name": "Textile Factory Manager",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:35.876Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير مصنع غزل ونسيج",
+    "sortOrder": 252,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f0b",
+    "name": "Carton Factory Manager",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير مصنع كرتون",
+    "sortOrder": 253,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe9439d99a49235b8ab",
+    "name": "Ready-Mix Concrete Manager",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:40.844Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير محطة خرسانة جاهزة",
+    "sortOrder": 254,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f0c",
+    "name": "Workers Supervisor",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف عمال",
+    "sortOrder": 255,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd9a439d99a49235b658",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "name": "Production Line Operator",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:38.884Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشغل خط إنتاج",
+    "sortOrder": 256,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd9d439d99a49235b65b",
+    "name": "Services & Cleaning Worker",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:41.066Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "عامل خدمات ونظافة",
+    "sortOrder": 259,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dd9e439d99a49235b65c",
+    "name": "Buffet Staff",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:41.941Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "موظف بوفيه وضيافة",
+    "sortOrder": 260,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe9439d99a49235b8af",
+    "name": "Security Supervisor",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:40.844Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف أمن وحراسة",
+    "sortOrder": 261,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dda0439d99a49235b65f",
+    "name": "CCTV Surveillance Operator",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:44.106Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مراقب كاميرات وأمن إداري",
+    "sortOrder": 263,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f0f",
+    "name": "Chief Revenue Officer (CRO)",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "رئيس قطاع الإيرادات (CRO)",
+    "sortOrder": 264,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe9439d99a49235b8b4",
+    "name": "FMCG Sales Supervisor",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:40.844Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف مبيعات مواد غذائية",
+    "sortOrder": 268,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9dda9439d99a49235b665",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "name": "B2B Sales Representative",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:53.168Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مندوب مبيعات شركات (B2B)",
+    "sortOrder": 269,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ddaa439d99a49235b666",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "name": "HORECA Sales Representative",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:54.001Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مندوب مبيعات هوريكا",
+    "sortOrder": 270,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ddaa439d99a49235b667",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "name": "Wholesale Sales Representative",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:55:54.856Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مندوب مبيعات جملة وسلاسل كبرى",
+    "sortOrder": 271,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f13",
+    "name": "Retail Sales Consultant",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مستشار مبيعات تجزئة",
+    "sortOrder": 273,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f14",
+    "name": "Clothing Salesperson",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "بائع ملابس",
+    "sortOrder": 274,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f15",
+    "name": "Aisle Coordinator",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "منسق ممرات",
+    "sortOrder": 275,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ddb0439d99a49235b66d",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "name": "Telesales Representative",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:56:00.023Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مندوب مبيعات هاتفية (Telesales)",
+    "sortOrder": 277,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ddb0439d99a49235b66e",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "name": "Sales Support Specialist",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:56:00.894Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي دعم مبيعات",
+    "sortOrder": 278,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ddb1439d99a49235b66f",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "name": "Business Development Manager",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:56:01.573Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير تطوير أعمال",
+    "sortOrder": 279,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f17",
+    "name": "Digital Marketer",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي تسويق رقمي",
+    "sortOrder": 282,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f18",
+    "name": "Social Media Specialist",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي وسائل التواصل الاجتماعي",
+    "sortOrder": 283,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f19",
+    "name": "SEO Specialist",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي تحسين محركات البحث (SEO)",
+    "sortOrder": 284,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f1a",
+    "name": "Graphic Designer",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مصمم جرافيك",
+    "sortOrder": 285,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe9439d99a49235b8bb",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "name": "Content Writer & Copywriter",
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:40.844Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "كاتب ومحرر محتوى إعلاني",
+    "sortOrder": 286,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f1b",
+    "name": "Customer Service Supervisor",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مشرف خدمة عملاء",
+    "sortOrder": 287,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe9439d99a49235b8bd",
+    "name": "Customer Support Representative",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:40.844Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "ممثل خدمة عملاء وكول سنتر",
+    "sortOrder": 288,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f1c",
+    "name": "Public Relations Officer",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مسؤول علاقات عامة",
+    "sortOrder": 290,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f20",
+    "name": "Reach Truck Driver",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b928",
+      "name": "Drivers & Logistics",
+      "nameAr": "سائقين وخدمات لوجستية",
+      "isActive": true,
+      "sortOrder": 9
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "سائق ريتش تراك",
+    "sortOrder": 294,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ddc0439d99a49235b67f",
+    "name": "Forklift Driver",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b928",
+      "name": "Drivers & Logistics",
+      "nameAr": "سائقين وخدمات لوجستية",
+      "isActive": true,
+      "sortOrder": 9
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:56:16.048Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "سائق كلارك فوركلفت",
+    "sortOrder": 295,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ddc1439d99a49235b680",
+    "name": "Professional Driver",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b928",
+      "name": "Drivers & Logistics",
+      "nameAr": "سائقين وخدمات لوجستية",
+      "isActive": true,
+      "sortOrder": 9
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:56:16.915Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "سائق مهني",
+    "sortOrder": 296,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ebe9439d99a49235b8c2",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "name": "Fleet Traffic Controller",
+    "__v": 0,
+    "createdAt": "2026-10-22T10:56:40.844Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مراقب حركة وتشغيل",
+    "sortOrder": 297,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f21",
+    "name": "Veterinarian",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "طبيب بيطري",
+    "sortOrder": 298,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f22",
+    "name": "Pharmacist",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "صيدلي",
+    "sortOrder": 299,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ddc5439d99a49235b685",
+    "name": "Nurse",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T09:56:21.229Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "أخصائي تمريض وممرض",
+    "sortOrder": 301,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ddc6439d99a49235b686",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "name": "Dental Assistant",
+    "__v": 0,
+    "createdAt": "2026-10-22T09:56:22.091Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مساعد طبيب أسنان",
+    "sortOrder": 302,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3a1cc91cdac4025de1d49",
+    "name": "Auditor",
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91a",
+      "name": "Accounting & Finance",
+      "nameAr": "محاسبة ومالية",
+      "isActive": true,
+      "sortOrder": 1
+    },
+    "__v": 0,
+    "createdAt": "2026-10-29T19:43:07.062Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مراجع حسابات وفواتير",
+    "sortOrder": 306,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f25",
+    "name": "Customer Accounts Accountant",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91a",
+      "name": "Accounting & Finance",
+      "nameAr": "محاسبة ومالية",
+      "isActive": true,
+      "sortOrder": 1
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "محاسب عملاء",
+    "sortOrder": 311,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f26",
+    "name": "HR Recruiter",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مسؤول توظيف",
+    "sortOrder": 320,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f28",
+    "name": "فرد أمن",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فرد أمن",
+    "sortOrder": 334,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f2a",
+    "name": "Time keeper",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "Time keeper",
+    "sortOrder": 375,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f2c",
+    "name": "مراقب وقت",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "createdAt": "2026-10-29T21:00:09.474Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مراقب وقت",
+    "sortOrder": 379,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae4a40591cdac4025de25f8",
+    "name": "مدير حسابات و مخازن",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91a",
+      "name": "Accounting & Finance",
+      "nameAr": "محاسبة ومالية",
+      "isActive": true,
+      "sortOrder": 1
+    },
+    "createdAt": "2026-10-30T14:04:53.302Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير حسابات و مخازن",
+    "sortOrder": 408,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f30",
+    "name": "HR Personnel Manager",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "createdAt": "2026-10-29T21:00:09.475Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "HR Personnel Manager",
+    "sortOrder": 451,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f31",
+    "name": "Medical Rep",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "createdAt": "2026-10-29T21:00:09.475Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "Medical Rep",
+    "sortOrder": 454,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f32",
+    "name": "مدير شؤن عاملين",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "createdAt": "2026-10-29T21:00:09.475Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير شؤن عاملين",
+    "sortOrder": 458,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f33",
+    "name": "Office Manger",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "createdAt": "2026-10-29T21:00:09.475Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "Office Manger",
+    "sortOrder": 468,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f34",
+    "name": "مدير شئون العاملين",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "createdAt": "2026-10-29T21:00:09.475Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير شئون العاملين",
+    "sortOrder": 478,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f35",
+    "name": "مدير شئون عاملين",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "createdAt": "2026-10-29T21:00:09.475Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير شئون عاملين",
+    "sortOrder": 498,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3d991cdac4025de1f36",
+    "name": "Financial Manager",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91a",
+      "name": "Accounting & Finance",
+      "nameAr": "محاسبة ومالية",
+      "isActive": true,
+      "sortOrder": 1
+    },
+    "createdAt": "2026-10-29T21:00:09.475Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مدير إدارة مالية",
+    "sortOrder": 499,
+    "updatedAt": "2026-10-30T14:04:53.302Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3da91cdac4025de1f3a",
+    "name": "مراجع حسابات",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91a",
+      "name": "Accounting & Finance",
+      "nameAr": "محاسبة ومالية",
+      "isActive": true,
+      "sortOrder": 1
+    },
+    "createdAt": "2026-10-29T21:00:09.955Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مراجع حسابات",
+    "sortOrder": 551,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06b5",
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مساعده امين مخزن",
+    "nameAr": "مساعده امين مخزن",
+    "sortOrder": 552,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06b6",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مشرف حركه",
+    "nameAr": "مشرف حركه",
+    "sortOrder": 553,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06b7",
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "description": "",
+    "isActive": true,
+    "name": "موظف توريدات",
+    "nameAr": "موظف توريدات",
+    "sortOrder": 554,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06b8",
+    "categoryId": {
+      "_id": "6aca6adef0c76dfa6a17b91c",
+      "name": "Warehousing & Logistics",
+      "nameAr": "مخازن ولوجستيات",
+      "isActive": true,
+      "sortOrder": 2
+    },
+    "description": "",
+    "isActive": true,
+    "name": "موظف شحن",
+    "nameAr": "موظف شحن",
+    "sortOrder": 555,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06ba",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b91e",
+      "name": "HR & Administration",
+      "nameAr": "موارد بشرية وإدارة",
+      "isActive": true,
+      "sortOrder": 3
+    },
+    "description": "",
+    "isActive": true,
+    "name": "أخصائي تدريب",
+    "nameAr": "أخصائي تدريب",
+    "sortOrder": 557,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3da91cdac4025de1f3b",
+    "name": "مراقب وقت (Timekeeper)",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "createdAt": "2026-10-29T21:00:09.955Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "مراقب وقت (Timekeeper)",
+    "sortOrder": 559,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06c1",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "description": "",
+    "isActive": true,
+    "name": "Maintenance & Operations Engineer – Ammonia & Refrigeration",
+    "nameAr": "Maintenance & Operations Engineer – Ammonia & Refrigeration",
+    "sortOrder": 560,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06c2",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "description": "",
+    "isActive": true,
+    "name": "Maintenance Engineer",
+    "nameAr": "Maintenance Engineer",
+    "sortOrder": 561,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06c3",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "description": "",
+    "isActive": true,
+    "name": "أخصائي دعم فني",
+    "nameAr": "أخصائي دعم فني",
+    "sortOrder": 562,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3da91cdac4025de1f3c",
+    "name": "فرد أمن Security Guard",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "createdAt": "2026-10-29T21:00:09.955Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "فرد أمن Security Guard",
+    "sortOrder": 563,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06c5",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مبرمج",
+    "nameAr": "مبرمج",
+    "sortOrder": 564,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06c6",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مشغل ومبرمج فرايز CNC",
+    "nameAr": "مشغل ومبرمج فرايز CNC",
+    "sortOrder": 565,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06c7",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مطور تطبيقات (Flutter)",
+    "nameAr": "مطور تطبيقات (Flutter)",
+    "sortOrder": 566,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06c8",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مطور ويب",
+    "nameAr": "مطور ويب",
+    "sortOrder": 567,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06c9",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مهندس انتاج sheet metal",
+    "nameAr": "مهندس انتاج sheet metal",
+    "sortOrder": 568,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06ca",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مهندس تصميم مكتب فنى",
+    "nameAr": "مهندس تصميم مكتب فنى",
+    "sortOrder": 569,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06ce",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مهندس مدنى مشروعات",
+    "nameAr": "مهندس مدنى مشروعات",
+    "sortOrder": 570,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06d0",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مهندسين انتاج",
+    "nameAr": "مهندسين انتاج",
+    "sortOrder": 571,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06d3",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "name": "خياط كورديلا (كوع / كوز)",
+    "nameAr": "خياط كورديلا (كوع / كوز)",
+    "sortOrder": 572,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06db",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b922",
+      "name": "Quality & Inspection",
+      "nameAr": "جودة وفحص",
+      "isActive": true,
+      "sortOrder": 5
+    },
+    "description": "",
+    "isActive": true,
+    "name": "فني جودة متخصص في بنطلونات الجينز",
+    "nameAr": "فني جودة متخصص في بنطلونات الجينز",
+    "sortOrder": 573,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06dd",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "description": "",
+    "isActive": true,
+    "name": "فني سباكة",
+    "nameAr": "فني سباكة",
+    "sortOrder": 574,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06de",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "description": "",
+    "isActive": true,
+    "name": "فني سحب بلاستك",
+    "nameAr": "فني سحب بلاستك",
+    "sortOrder": 575,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06eb",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "description": "",
+    "isActive": true,
+    "name": "لحام",
+    "nameAr": "لحام",
+    "sortOrder": 577,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06ed",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "description": "",
+    "isActive": true,
+    "name": "عامل خدمات",
+    "nameAr": "عامل خدمات",
+    "sortOrder": 579,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06ee",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "description": "",
+    "isActive": true,
+    "name": "عامل نظافة",
+    "nameAr": "عامل نظافة",
+    "sortOrder": 580,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06ef",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "description": "",
+    "isActive": true,
+    "name": "عمال خدمات",
+    "nameAr": "عمال خدمات",
+    "sortOrder": 581,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ae3b3da91cdac4025de1f3d",
+    "name": "كاتب محتوى",
+    "__v": 0,
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "createdAt": "2026-10-29T21:00:09.955Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "كاتب محتوى",
+    "sortOrder": 582,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06f1",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مدير قسم انتاج",
+    "nameAr": "مدير قسم انتاج",
+    "sortOrder": 583,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06f2",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مشرف إنتاج ملابس جينز",
+    "nameAr": "مشرف إنتاج ملابس جينز",
+    "sortOrder": 584,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06f4",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مشغل إنتاج",
+    "nameAr": "مشغل إنتاج",
+    "sortOrder": 585,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06f6",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b926",
+      "name": "Production & Manufacturing",
+      "nameAr": "إنتاج وتصنيع",
+      "isActive": true,
+      "sortOrder": 7
+    },
+    "description": "",
+    "isActive": true,
+    "name": "موظف بوفيه",
+    "nameAr": "موظف بوفيه",
+    "sortOrder": 586,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06f8",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مدير مبيعات قطاع السلاسل الكبرى والجملة",
+    "nameAr": "مدير مبيعات قطاع السلاسل الكبرى والجملة",
+    "sortOrder": 587,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06f9",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مدير مبيعات قطاع الهوريكا وكبار الموزعين",
+    "nameAr": "مدير مبيعات قطاع الهوريكا وكبار الموزعين",
+    "sortOrder": 588,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06fd",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مندوب مبيعات (قطاع السلاسل الكبرى والجملة)",
+    "nameAr": "مندوب مبيعات (قطاع السلاسل الكبرى والجملة)",
+    "sortOrder": 589,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06fe",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مندوب مبيعات (قطاع الهوريكا وكبار الموزعين)",
+    "nameAr": "مندوب مبيعات (قطاع الهوريكا وكبار الموزعين)",
+    "sortOrder": 590,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e06ff",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مندوب مبيعات B2B",
+    "nameAr": "مندوب مبيعات B2B",
+    "sortOrder": 591,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e0701",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92a",
+      "name": "Sales & Marketing",
+      "nameAr": "مبيعات وتسويق",
+      "isActive": true,
+      "sortOrder": 8
+    },
+    "description": "",
+    "isActive": true,
+    "name": "منسقة مبيعات داخلية",
+    "nameAr": "منسقة مبيعات داخلية",
+    "sortOrder": 592,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e0705",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "name": "أخصائي قانوني",
+    "nameAr": "أخصائي قانوني",
+    "sortOrder": 594,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e0707",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "name": "أوفيس جيرل",
+    "nameAr": "أوفيس جيرل",
+    "sortOrder": 595,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e0709",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "name": "تيلى سيلز",
+    "nameAr": "تيلى سيلز",
+    "sortOrder": 596,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e070a",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b924",
+      "name": "Maintenance & Technical",
+      "nameAr": "صيانة وفني",
+      "isActive": true,
+      "sortOrder": 6
+    },
+    "description": "",
+    "isActive": true,
+    "name": "صنايعي تشغيل ماكينات حقن بلاستيك",
+    "nameAr": "صنايعي تشغيل ماكينات حقن بلاستيك",
+    "sortOrder": 597,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9e564d90771d3123e070d",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "description": "",
+    "isActive": true,
+    "name": "مدرب",
+    "nameAr": "مدرب",
+    "sortOrder": 598,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ee1a439d99a49235bb60",
+    "name": "The current local time is: 2026-10-22T03:24:36+03:00.",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T11:06:02.767Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "The current local time is: 2026-10-22T03:24:36+03:00.",
+    "sortOrder": 599,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ee1a439d99a49235bb61",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "name": "The user's current state is as follows:",
+    "__v": 0,
+    "createdAt": "2026-10-22T11:06:02.767Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "The user's current state is as follows:",
+    "sortOrder": 600,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ee1a439d99a49235bb62",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "Active Document: c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\.env (LANGUAGE_UNSPECIFIED)",
+    "__v": 0,
+    "createdAt": "2026-10-22T11:06:02.767Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "Active Document: c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\.env (LANGUAGE_UNSPECIFIED)",
+    "sortOrder": 601,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ee1a439d99a49235bb63",
+    "name": "Cursor is on line: 1",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T11:06:02.767Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "Cursor is on line: 1",
+    "sortOrder": 602,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ee1a439d99a49235bb64",
+    "name": "Other open documents:",
+    "categoryId": {
+      "_id": "6aca6ae0f0c76dfa6a17b92c",
+      "name": "Specialized & Other",
+      "nameAr": "تخصصات أخرى",
+      "isActive": true,
+      "sortOrder": 10
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T11:06:02.767Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "Other open documents:",
+    "sortOrder": 603,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ee1a439d99a49235bb65",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "- c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\src\\middleware\\upload.middleware.js (LANGUAGE_JAVASCRIPT)",
+    "__v": 0,
+    "createdAt": "2026-10-22T11:06:02.767Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "- c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\src\\middleware\\upload.middleware.js (LANGUAGE_JAVASCRIPT)",
+    "sortOrder": 604,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ee1a439d99a49235bb66",
+    "name": "- c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\vercel.json (LANGUAGE_JSON)",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "__v": 0,
+    "createdAt": "2026-10-22T11:06:02.767Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "- c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\vercel.json (LANGUAGE_JSON)",
+    "sortOrder": 605,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ee1a439d99a49235bb67",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "- c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\src\\controllers\\jobTitleReview.controller.js (LANGUAGE_JAVASCRIPT)",
+    "__v": 0,
+    "createdAt": "2026-10-22T11:06:02.767Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "- c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\src\\controllers\\jobTitleReview.controller.js (LANGUAGE_JAVASCRIPT)",
+    "sortOrder": 606,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ee1a439d99a49235bb68",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "- c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\src\\models\\JobTitleReview.js (LANGUAGE_JAVASCRIPT)",
+    "__v": 0,
+    "createdAt": "2026-10-22T11:06:02.767Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "- c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\src\\models\\JobTitleReview.js (LANGUAGE_JAVASCRIPT)",
+    "sortOrder": 607,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  },
+  {
+    "_id": "6ad9ee1a439d99a49235bb69",
+    "categoryId": {
+      "_id": "6aca6adff0c76dfa6a17b920",
+      "name": "Engineering",
+      "nameAr": "هندسة",
+      "isActive": true,
+      "sortOrder": 4
+    },
+    "name": "- c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\src\\models\\JobCategory.js (LANGUAGE_JAVASCRIPT)",
+    "__v": 0,
+    "createdAt": "2026-10-22T11:06:02.767Z",
+    "description": "",
+    "isActive": true,
+    "nameAr": "- c:\\Users\\Dell\\Downloads\\Asher Jobs DB\\backend\\src\\models\\JobCategory.js (LANGUAGE_JAVASCRIPT)",
+    "sortOrder": 608,
+    "updatedAt": "2026-10-30T14:04:53.666Z",
+    "candidateCount": 0,
+    "primaryCandidateCount": 0
+  }
+]
