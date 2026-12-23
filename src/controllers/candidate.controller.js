@@ -377,6 +377,9 @@ async function downloadPlatinumCandidateExcel(req, res, next) {
 
 async function recordCandidateInteraction(req, res, next) {
   try {
+    if (!req.company && req.user?.role === 'admin') {
+      return successResponse(res, { recorded: false, adminPreview: true }, 'Interaction skipped for admin preview');
+    }
     const { action, notes, requestId } = req.body;
     const { id: candidateId } = req.params;
 
