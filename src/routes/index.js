@@ -11,6 +11,7 @@ const adminRoutes = require('./admin.routes');
 const recommendationRoutes = require('./recommendation.routes');
 const adminNotificationRoutes = require('./adminNotification.routes');
 const paymentRoutes = require('./payment.routes');
+const jobPostLinkRoutes = require('./jobPostLink.routes');
 const { getStats, recordVisit } = require('../controllers/stats.controller');
 
 const mongoose = require('mongoose');
@@ -42,5 +43,6 @@ router.use('/recommendations', recommendationRoutes);
 router.use('/admin/notifications', adminNotificationRoutes);
 router.use('/admin', adminRoutes);
 router.use('/payments', paymentRoutes);
+router.use('/job-post-links', jobPostLinkRoutes);
 
 module.exports = router;

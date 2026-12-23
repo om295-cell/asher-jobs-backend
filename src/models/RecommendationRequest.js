@@ -194,12 +194,37 @@ const recommendationRequestSchema = new mongoose.Schema(
       type: Boolean,
       default: false
     },
-    // Array of people: index 0 is primary submitter, index 1+ are recommendations (minimum 1 recommendation)
+    // Source & single-application support (e.g., WhatsApp quick-apply links)
+    source: {
+      type: String,
+      enum: ['recommend_page', 'whatsapp_quick_apply'],
+      default: 'recommend_page',
+      index: true
+    },
+    isSingleApplication: {
+      type: Boolean,
+      default: false
+    },
+    appliedJobPostId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'JobPostLink',
+      default: null
+    },
+    appliedJobTitle: {
+      type: String,
+      default: ''
+    },
+    // Array of people: index 0 is primary submitter; index 1+ are recommendations
+    // Regular /recommend submissions require >= 2; single quick-apply submissions require >= 1
     people: {
       type: [personSchema],
       validate: {
         validator: function (v) {
-          return Array.isArray(v) && v.length >= 2;
+          if (!Array.isArray(v)) return false;
+          if (this.isSingleApplication || this.source === 'whatsapp_quick_apply') {
+            return v.length >= 1;
+          }
+          return v.length >= 2;
         },
         message: 'A recommendation request must contain at least 2 people (1 submitter + at least 1 recommendation).'
       }
