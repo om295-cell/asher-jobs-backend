@@ -39,7 +39,7 @@ const userSchema = new mongoose.Schema(
     },
     accountStatus: {
       type: String,
-      enum: ['active', 'pending', 'suspended', 'deactivated'],
+      enum: ['active', 'pending', 'on_hold', 'suspended', 'deactivated'],
       default: 'active'
     },
     accountType: {

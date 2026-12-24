@@ -303,20 +303,46 @@ async function updateAccountStatus(companyId, status, reason = '', adminUser, re
   if (status === 'banned') {
     company.isBlocked = true;
     company.blockReason = reason || 'حظر إداري';
-    await User.updateOne({ _id: company.userId }, { $set: { isBlocked: true, blockReason: company.blockReason } });
+    company.verificationStatus = 'Blocked';
+    await User.updateOne(
+      { _id: company.userId },
+      {
+        $set: { isBlocked: true, blockReason: company.blockReason, accountStatus: 'suspended' },
+        $inc: { tokenVersion: 1 }
+      }
+    );
   } else if (status === 'active') {
     company.isBlocked = false;
     company.blockReason = '';
     company.isDeleted = false;
-    await User.updateOne({ _id: company.userId }, { $set: { isBlocked: false, blockReason: '', accountStatus: 'active' } });
+    if (company.verificationStatus === 'Blocked') {
+      company.verificationStatus = 'Approved';
+    }
+    await User.updateOne(
+      { _id: company.userId },
+      { $set: { isBlocked: false, blockReason: '', accountStatus: 'active' } }
+    );
   } else if (status === 'removed') {
     company.isDeleted = true;
     company.deletedAt = new Date();
-    await User.updateOne({ _id: company.userId }, { $set: { accountStatus: 'deactivated' } });
+    await User.updateOne(
+      { _id: company.userId },
+      {
+        $set: { accountStatus: 'deactivated', isBlocked: false },
+        $inc: { tokenVersion: 1 }
+      }
+    );
   } else {
-    // on_hold / suspended
+    // on_hold / suspended — clear any stale block flag and force re-auth
     company.isBlocked = false;
-    await User.updateOne({ _id: company.userId }, { $set: { accountStatus: status } });
+    company.blockReason = reason || '';
+    await User.updateOne(
+      { _id: company.userId },
+      {
+        $set: { accountStatus: status, isBlocked: false, blockReason: '' },
+        $inc: { tokenVersion: 1 }
+      }
+    );
   }
 
   await company.save();
@@ -350,13 +376,28 @@ async function updateSubscriptionPlan(companyId, { plan, priceEgp, durationDays 
     throw { statusCode: 400, message: 'خطة الاشتراك غير صحيحة.', code: 'INVALID_PLAN' };
   }
 
+  const planLimits = await getPlanLimits(plan);
+  const days = Math.max(1, Number(durationDays) || 30);
+
   company.subscriptionPlan = plan;
   company.subscriptionPriceEgp = Number(priceEgp) || 0;
   company.monthlyPriceEgp = company.subscriptionPriceEgp;
   company.subscriptionStatus = status;
   company.paymentMethod = paymentMethod;
-  company.subscriptionStartDate = new Date();
-  company.subscriptionEndDate = new Date(Date.now() + Number(durationDays) * 24 * 60 * 60 * 1000);
+  company.subscriptionPaymentOrderId = null; // Prevent legacy refunded webhooks from overriding admin update
+
+  // Sync monthly caps & counters immediately so subscription middleware honors the new plan
+  const baseMonthlySearch = plan === 'Platinum' ? 1000 : plan === 'Gold' ? 600 : 450;
+  const baseMonthlyExport = plan === 'Platinum' ? 300 : plan === 'Gold' ? 150 : 90;
+  company.searchLimit = Math.max(company.searchLimit || 0, baseMonthlySearch, (planLimits.dailySearchLimit || 15) * 30);
+  company.exportLimit = Math.max(company.exportLimit || 0, baseMonthlyExport, (planLimits.dailyDownloadLimitPerTitle || 3) * 30);
+
+  if (status === 'active') {
+    company.subscriptionStartDate = new Date();
+    company.subscriptionEndDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+    company.searchesUsed = 0;
+    company.exportsUsed = 0;
+  }
 
   await company.save();
 

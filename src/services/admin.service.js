@@ -953,16 +953,25 @@ async function toggleBlockCompany(companyId, isBlocked, blockReason, adminUser, 
   company.blockReason = blockReason || '';
   if (isBlocked) {
     company.verificationStatus = 'Blocked';
+    company.accountStatus = 'banned';
   } else {
     company.verificationStatus = 'Approved';
+    company.accountStatus = 'active';
   }
   await company.save();
 
   if (company.userId) {
-    await User.findByIdAndUpdate(company.userId, {
-      isBlocked,
-      blockReason: blockReason || ''
-    });
+    await User.findByIdAndUpdate(
+      company.userId,
+      isBlocked
+        ? {
+            $set: { isBlocked: true, blockReason: blockReason || '', accountStatus: 'suspended' },
+            $inc: { tokenVersion: 1 }
+          }
+        : {
+            $set: { isBlocked: false, blockReason: '', accountStatus: 'active' }
+          }
+    );
   }
 
   await logActivity({
