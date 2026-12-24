@@ -1,5 +1,29 @@
 const companyService = require('../services/company.service');
-const { successResponse } = require('../utils/response');
+const { successResponse, errorResponse } = require('../utils/response');
+
+function buildAdminVirtualCompany(user) {
+  return {
+    _id: user._id,
+    userId: user._id,
+    companyName: 'Asher Jobs Administration',
+    email: user.email || '',
+    phone: user.phone || '',
+    subscriptionPlan: 'Platinum',
+    subscriptionStatus: 'active',
+    verificationStatus: 'Approved',
+    accountStatus: 'active',
+    isAdminPreview: true
+  };
+}
+
+async function resolveCompanyOrAdminContext(req) {
+  const company = await resolveCompanyFromReq(req);
+  if (company) return company;
+  if (req.user && req.user.role === 'admin') {
+    return buildAdminVirtualCompany(req.user);
+  }
+  return null;
+}
 
 async function getMyCompany(req, res, next) {
   try {
@@ -194,11 +218,8 @@ async function resolveCompanyFromReq(req) {
 async function getCart(req, res, next) {
   try {
     const cartService = require('../services/cart.service');
-    const company = await resolveCompanyFromReq(req);
+    const company = await resolveCompanyOrAdminContext(req);
     if (!company) {
-      if (req.user && req.user.role === 'admin') {
-        return successResponse(res, { companyId: req.user._id, items: [] }, 'Candidate cart retrieved (Admin Preview)');
-      }
       return successResponse(res, { companyId: req.user?._id, items: [] }, 'Candidate cart retrieved (Empty)');
     }
     const cart = await cartService.getCart(company._id);
@@ -212,11 +233,8 @@ async function getCart(req, res, next) {
 async function addOrUpdateCart(req, res, next) {
   try {
     const cartService = require('../services/cart.service');
-    const company = await resolveCompanyFromReq(req);
+    const company = await resolveCompanyOrAdminContext(req);
     if (!company) {
-      if (req.user && req.user.role === 'admin') {
-        return errorResponse(res, 'يرجى تسجيل الدخول بحساب صاحب عمل لإدارة السلة.', 403, 'FORBIDDEN_ADMIN_CART');
-      }
       return errorResponse(res, 'Company profile not found.', 404, 'COMPANY_NOT_FOUND');
     }
     const updated = await cartService.addOrUpdateCartItem(company, req.body);
@@ -229,7 +247,7 @@ async function addOrUpdateCart(req, res, next) {
 async function removeCartItem(req, res, next) {
   try {
     const cartService = require('../services/cart.service');
-    const company = await resolveCompanyFromReq(req);
+    const company = await resolveCompanyOrAdminContext(req);
     if (!company) {
       return successResponse(res, { items: [] }, 'Item removed from cart');
     }
@@ -243,7 +261,7 @@ async function removeCartItem(req, res, next) {
 async function clearCart(req, res, next) {
   try {
     const cartService = require('../services/cart.service');
-    const company = await resolveCompanyFromReq(req);
+    const company = await resolveCompanyOrAdminContext(req);
     if (!company) {
       return successResponse(res, { items: [] }, 'Cart cleared');
     }
@@ -257,7 +275,7 @@ async function clearCart(req, res, next) {
 async function exportCart(req, res, next) {
   try {
     const cartService = require('../services/cart.service');
-    const company = await resolveCompanyFromReq(req);
+    const company = await resolveCompanyOrAdminContext(req);
     if (!company) {
       return errorResponse(res, 'Company profile not found.', 404, 'COMPANY_NOT_FOUND');
     }

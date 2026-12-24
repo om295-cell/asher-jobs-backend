@@ -329,10 +329,12 @@ async function exportCartExcel(company, options = {}, req = null) {
     };
   }
 
-  // 1. Verify download quotas for each included job title
-  for (const item of cart.items) {
-    const jId = item.jobId?._id || item.jobId;
-    await checkAndConsumeDownloadQuota(company._id, jId, 1, req);
+  // 1. Verify download quotas for each included job title (bypass for Super Admin)
+  if (!company.isAdminPreview) {
+    for (const item of cart.items) {
+      const jId = item.jobId?._id || item.jobId;
+      await checkAndConsumeDownloadQuota(company._id, jId, 1, req);
+    }
   }
 
   const nowStr = new Date().toISOString().slice(0, 10);
@@ -380,8 +382,8 @@ async function exportCartExcel(company, options = {}, req = null) {
 
     await logActivity({
       actorId: company.userId,
-      actorRole: 'company',
-      companyId: company._id,
+      actorRole: company.isAdminPreview ? 'admin' : 'company',
+      companyId: company.isAdminPreview ? null : company._id,
       action: 'CART_EXPORTED',
       entityType: 'Cart',
       metadata: {
@@ -456,8 +458,8 @@ async function exportCartExcel(company, options = {}, req = null) {
 
   await logActivity({
     actorId: company.userId,
-    actorRole: 'company',
-    companyId: company._id,
+    actorRole: company.isAdminPreview ? 'admin' : 'company',
+    companyId: company.isAdminPreview ? null : company._id,
     action: 'CART_EXPORTED',
     entityType: 'Cart',
     metadata: {

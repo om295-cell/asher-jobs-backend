@@ -234,26 +234,37 @@ async function getCandidateByIdForCompany(candidateId, company, req) {
     throw { statusCode: 404, message: 'Candidate not found or is no longer available.', code: 'CANDIDATE_NOT_FOUND' };
   }
 
-  // Record interaction: PROFILE_VIEWED
-  await CandidateInteraction.create({
-    companyId: company._id,
-    candidateId: candidate._id,
-    action: 'PROFILE_VIEWED'
-  });
+  // Record interaction & view count for real company accounts (skip safely for Super Admin)
+  if (company && company._id) {
+    await CandidateInteraction.create({
+      companyId: company._id,
+      candidateId: candidate._id,
+      action: 'PROFILE_VIEWED'
+    });
 
-  // Increment company views used
-  company.viewsUsed = (company.viewsUsed || 0) + 1;
-  await company.save();
+    company.viewsUsed = (company.viewsUsed || 0) + 1;
+    await company.save();
 
-  await logActivity({
-    actorId: company.userId,
-    actorRole: 'company',
-    action: 'CANDIDATE_VIEWED',
-    entityType: 'Candidate',
-    entityId: candidate._id,
-    metadata: { companyName: company.companyName, candidateName: candidate.fullName },
-    req
-  });
+    await logActivity({
+      actorId: company.userId,
+      actorRole: 'company',
+      action: 'CANDIDATE_VIEWED',
+      entityType: 'Candidate',
+      entityId: candidate._id,
+      metadata: { companyName: company.companyName, candidateName: candidate.fullName },
+      req
+    });
+  } else if (req?.user?.role === 'admin') {
+    await logActivity({
+      actorId: req.user._id,
+      actorRole: 'admin',
+      action: 'CANDIDATE_VIEWED',
+      entityType: 'Candidate',
+      entityId: candidate._id,
+      metadata: { adminPreview: true, candidateName: candidate.fullName },
+      req
+    }).catch(() => {});
+  }
 
   // Controlled DTO projection - hide admin notes, password, consent raw metadata
   return {

@@ -73,14 +73,16 @@ function buildCandidateFilters(queryParams) {
     filter.qualification = new RegExp(escapeRegex(qualification.trim()), 'i');
   }
 
-  // Experience range
-  if (minExperience !== undefined && minExperience !== '' || maxExperience !== undefined && maxExperience !== '') {
+  // Experience range (support both minExperience/maxExperience and minExp/maxExp aliases)
+  const minExpVal = minExperience !== undefined && minExperience !== '' ? minExperience : queryParams.minExp;
+  const maxExpVal = maxExperience !== undefined && maxExperience !== '' ? maxExperience : queryParams.maxExp;
+  if ((minExpVal !== undefined && minExpVal !== '') || (maxExpVal !== undefined && maxExpVal !== '')) {
     filter.yearsOfExperience = {};
-    if (minExperience !== undefined && minExperience !== '') {
-      filter.yearsOfExperience.$gte = Number(minExperience);
+    if (minExpVal !== undefined && minExpVal !== '') {
+      filter.yearsOfExperience.$gte = Number(minExpVal);
     }
-    if (maxExperience !== undefined && maxExperience !== '') {
-      filter.yearsOfExperience.$lte = Number(maxExperience);
+    if (maxExpVal !== undefined && maxExpVal !== '') {
+      filter.yearsOfExperience.$lte = Number(maxExpVal);
     }
   }
 
