@@ -20,6 +20,7 @@ router.get('/entitlements', requireApprovedCompany, companyController.getEntitle
 
 // Multi-title Candidate Cart (Gold & Platinum)
 router.get('/cart', requireApprovedCompany, companyController.getCart);
+router.get('/cart/available-job-counts', requireApprovedCompany, companyController.getAvailableJobCounts);
 router.post('/cart', requireApprovedCompany, companyController.addOrUpdateCart);
 router.delete('/cart/:itemId', requireApprovedCompany, companyController.removeCartItem);
 router.delete('/cart', requireApprovedCompany, companyController.clearCart);

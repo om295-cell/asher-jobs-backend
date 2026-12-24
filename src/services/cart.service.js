@@ -477,10 +477,89 @@ async function exportCartExcel(company, options = {}, req = null) {
   };
 }
 
+/**
+ * Returns { [jobId]: count } containing ONLY jobs with >= 1 available candidate.
+ * Matches the exact same criteria as buildCandidateMatchQuery (including optional careerLevel).
+ */
+async function getAvailableJobCounts(careerLevel = '') {
+  const cleanLevel = String(careerLevel || '').trim();
+  const levelFilter = cleanLevel && cleanLevel !== 'all' && cleanLevel !== 'الكل' ? cleanLevel : '';
+
+  const slotExpr = (jobField, levelField) => ({
+    $cond: [
+      levelFilter
+        ? {
+            $and: [
+              { $ne: [{ $ifNull: [`$${jobField}`, null] }, null] },
+              { $eq: [`$${levelField}`, levelFilter] }
+            ]
+          }
+        : { $ne: [{ $ifNull: [`$${jobField}`, null] }, null] },
+      [`$${jobField}`],
+      []
+    ]
+  });
+
+  const desiredJobsFilterCond = levelFilter
+    ? {
+        $and: [
+          { $ne: [{ $ifNull: ['$$dj.jobId', null] }, null] },
+          { $eq: ['$$dj.careerLevel', levelFilter] }
+        ]
+      }
+    : { $ne: [{ $ifNull: ['$$dj.jobId', null] }, null] };
+
+  const results = await Candidate.aggregate([
+    {
+      $match: {
+        availabilityStatus: 'Available',
+        accountStatus: 'active',
+        isDeleted: false
+      }
+    },
+    {
+      $project: {
+        jobIds: {
+          $setUnion: [
+            slotExpr('desiredJobId', 'careerLevel'),
+            slotExpr('secondJobId', 'secondCareerLevel'),
+            slotExpr('thirdJobId', 'thirdCareerLevel'),
+            {
+              $map: {
+                input: {
+                  $filter: {
+                    input: { $ifNull: ['$desiredJobs', []] },
+                    as: 'dj',
+                    cond: desiredJobsFilterCond
+                  }
+                },
+                as: 'dj',
+                in: '$$dj.jobId'
+              }
+            }
+          ]
+        }
+      }
+    },
+    { $unwind: '$jobIds' },
+    { $group: { _id: '$jobIds', count: { $sum: 1 } } },
+    { $match: { count: { $gte: 1 } } }
+  ]);
+
+  const counts = {};
+  for (const row of results) {
+    if (row._id) {
+      counts[String(row._id)] = row.count;
+    }
+  }
+  return counts;
+}
+
 module.exports = {
   getCart,
   addOrUpdateCartItem,
   removeCartItem,
   clearCart,
-  exportCartExcel
+  exportCartExcel,
+  getAvailableJobCounts
 };

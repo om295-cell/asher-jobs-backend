@@ -289,6 +289,18 @@ async function exportCart(req, res, next) {
   }
 }
 
+async function getAvailableJobCounts(req, res, next) {
+  try {
+    const cartService = require('../services/cart.service');
+    const careerLevel = typeof req.query.careerLevel === 'string' ? req.query.careerLevel : '';
+    const counts = await cartService.getAvailableJobCounts(careerLevel);
+    return successResponse(res, counts, 'Available candidate counts retrieved');
+  } catch (err) {
+    console.error('[companyController.getAvailableJobCounts error]:', err);
+    return successResponse(res, {}, 'Available candidate counts retrieved (Empty)');
+  }
+}
+
 module.exports = {
   getMyCompany,
   updateMyCompany,
@@ -299,5 +311,6 @@ module.exports = {
   addOrUpdateCart,
   removeCartItem,
   clearCart,
-  exportCart
+  exportCart,
+  getAvailableJobCounts
 };
