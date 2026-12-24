@@ -1,0 +1,187 @@
+const salesService = require('../services/sales.service');
+const { successResponse } = require('../utils/response');
+
+// Config (Admin edits, Sales reads)
+async function getConfig(req, res, next) {
+  try {
+    return successResponse(res, await salesService.getSalesConfig());
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateConfig(req, res, next) {
+  try {
+    const cfg = await salesService.updateSalesConfig(req.body || {}, req.user);
+    return successResponse(res, cfg, 'تم حفظ إعدادات العمولات والمكافآت بنجاح.');
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Teams (Super Admin)
+async function listTeams(req, res, next) {
+  try {
+    return successResponse(res, await salesService.listTeams());
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function createTeam(req, res, next) {
+  try {
+    const team = await salesService.createTeam(req.body || {}, req.user);
+    return successResponse(res, team, 'تم إنشاء فريق المبيعات بنجاح.', 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateTeam(req, res, next) {
+  try {
+    const team = await salesService.updateTeam(req.params.teamId, req.body || {});
+    return successResponse(res, team, 'تم تحديث بيانات الفريق.');
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function deleteTeam(req, res, next) {
+  try {
+    return successResponse(res, await salesService.deleteTeam(req.params.teamId), 'تم حذف الفريق.');
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function createMember(req, res, next) {
+  try {
+    const result = await salesService.createSalesMember(req.params.teamId, req.body || {}, req.user);
+    return successResponse(res, result, 'تم إضافة عضو المبيعات بنجاح.', 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateMember(req, res, next) {
+  try {
+    const result = await salesService.updateSalesMember(req.params.memberId, req.body || {});
+    return successResponse(res, result, 'تم تحديث بيانات العضو.');
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function removeMember(req, res, next) {
+  try {
+    const result = await salesService.removeSalesMemberFromTeam(req.params.teamId, req.params.memberId);
+    return successResponse(res, result, 'تمت إزالة العضو من الفريق.');
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Companies (Sales Agent, Team Leader, Admin)
+async function checkCompanyPhone(req, res, next) {
+  try {
+    const result = await salesService.checkCompanyByPhone(req.query.phone || '');
+    return successResponse(res, result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function createPaidCompany(req, res, next) {
+  try {
+    const result = await salesService.createPaidAccountBySales(req.user, req.body || {});
+    return successResponse(res, result, 'تم إنشاء حساب الشركة وتسجيل عملية البيع بنجاح.', 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function renewPaidCompany(req, res, next) {
+  try {
+    const result = await salesService.renewPaidSubscriptionBySales(req.user, req.params.companyId, req.body || {});
+    return successResponse(res, result, 'تم تجديد الاشتراك وتسجيل عملية البيع بنجاح.');
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function assignCompany(req, res, next) {
+  try {
+    const result = await salesService.assignAccountToMember(req.user, req.params.companyId, req.body?.targetMemberId);
+    return successResponse(res, result, 'تم إسناد الحساب لعضو الفريق بنجاح.');
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Free 1-month exception requests
+async function listFreeRequests(req, res, next) {
+  try {
+    const list = await salesService.listFreeExceptionRequests(req.user, {
+      status: req.query.status || '',
+      teamId: req.query.teamId || ''
+    });
+    return successResponse(res, list);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function createFreeRequest(req, res, next) {
+  try {
+    const doc = await salesService.submitFreeExceptionRequest(req.user, req.body || {});
+    return successResponse(res, doc, 'تم إرسال طلب الاشتراك المجاني لقائد الفريق للمراجعة والاعتماد.', 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function reviewFreeRequest(req, res, next) {
+  try {
+    const result = await salesService.reviewFreeExceptionRequest(req.user, req.params.id, req.body || {});
+    const msg = req.body?.action === 'approve'
+      ? 'تم اعتماد طلب الاشتراك المجاني وتفعيل الحساب لمدة شهر.'
+      : 'تم رفض طلب الاشتراك المجاني.';
+    return successResponse(res, result, msg);
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Analytics & Insights (daily, weekly, monthly, quarterly, yearly + comparison)
+async function getAnalytics(req, res, next) {
+  try {
+    const result = await salesService.getAnalytics(req.user, {
+      period: req.query.period || 'monthly',
+      referenceDate: req.query.referenceDate || null,
+      teamId: req.query.teamId || ''
+    });
+    return successResponse(res, result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = {
+  getConfig,
+  updateConfig,
+  listTeams,
+  createTeam,
+  updateTeam,
+  deleteTeam,
+  createMember,
+  updateMember,
+  removeMember,
+  checkCompanyPhone,
+  createPaidCompany,
+  renewPaidCompany,
+  assignCompany,
+  listFreeRequests,
+  createFreeRequest,
+  reviewFreeRequest,
+  getAnalytics
+};

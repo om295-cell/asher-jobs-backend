@@ -568,6 +568,15 @@ async function login(credential, password, req) {
       .populate('categoryId', 'name nameAr');
   } else if (user.role === 'company') {
     profile = await Company.findOne({ userId: user._id });
+  } else if (user.role === 'sales_leader' || user.role === 'sales_agent') {
+    const SalesTeam = require('../models/SalesTeam');
+    const team = user.salesTeamId ? await SalesTeam.findById(user.salesTeamId).select('name teamLeaderId memberIds isActive').lean() : null;
+    profile = {
+      fullName: user.fullName || '',
+      role: user.role,
+      salesTeamId: user.salesTeamId || null,
+      team
+    };
   }
 
   await logActivity({
@@ -583,9 +592,11 @@ async function login(credential, password, req) {
   return {
     user: {
       id: user._id,
+      fullName: user.fullName || '',
       email: user.email,
       phone: user.phone,
       role: user.role,
+      salesTeamId: user.salesTeamId || null,
       accountStatus: user.accountStatus,
       mustChangePassword: user.mustChangePassword || false
     },
@@ -618,14 +629,25 @@ async function getMe(userId) {
       profile.subscriptionStatus = 'expired';
       await profile.save().catch(() => {});
     }
+  } else if (user.role === 'sales_leader' || user.role === 'sales_agent') {
+    const SalesTeam = require('../models/SalesTeam');
+    const team = user.salesTeamId ? await SalesTeam.findById(user.salesTeamId).select('name teamLeaderId memberIds isActive').lean() : null;
+    profile = {
+      fullName: user.fullName || '',
+      role: user.role,
+      salesTeamId: user.salesTeamId || null,
+      team
+    };
   }
 
   return {
     user: {
       id: user._id,
+      fullName: user.fullName || '',
       email: user.email,
       phone: user.phone,
       role: user.role,
+      salesTeamId: user.salesTeamId || null,
       accountStatus: user.accountStatus,
       isBlocked: user.isBlocked,
       mustChangePassword: user.mustChangePassword || false

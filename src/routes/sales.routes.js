@@ -1,0 +1,34 @@
+const express = require('express');
+const router = express.Router();
+const controller = require('../controllers/sales.controller');
+const { authenticate } = require('../middleware/auth.middleware');
+const { authorize } = require('../middleware/role.middleware');
+
+router.use(authenticate);
+
+// Shared read (admin, sales_leader, sales_agent)
+router.get('/config', authorize('admin', 'sales_leader', 'sales_agent'), controller.getConfig);
+router.get('/analytics', authorize('admin', 'sales_leader', 'sales_agent'), controller.getAnalytics);
+
+// Company phone lookup, paid creation, renewal
+router.get('/companies/check-phone', authorize('admin', 'sales_leader', 'sales_agent'), controller.checkCompanyPhone);
+router.post('/companies', authorize('admin', 'sales_leader', 'sales_agent'), controller.createPaidCompany);
+router.post('/companies/:companyId/renew', authorize('admin', 'sales_leader', 'sales_agent'), controller.renewPaidCompany);
+router.post('/companies/:companyId/assign', authorize('admin', 'sales_leader'), controller.assignCompany);
+
+// Free 1-month exception requests
+router.get('/free-requests', authorize('admin', 'sales_leader', 'sales_agent'), controller.listFreeRequests);
+router.post('/free-requests', authorize('sales_leader', 'sales_agent'), controller.createFreeRequest);
+router.post('/free-requests/:id/review', authorize('admin', 'sales_leader'), controller.reviewFreeRequest);
+
+// Super Admin configuration & team management (1 TL + 3 agents)
+router.put('/config', authorize('admin'), controller.updateConfig);
+router.get('/teams', authorize('admin'), controller.listTeams);
+router.post('/teams', authorize('admin'), controller.createTeam);
+router.patch('/teams/:teamId', authorize('admin'), controller.updateTeam);
+router.delete('/teams/:teamId', authorize('admin'), controller.deleteTeam);
+router.post('/teams/:teamId/members', authorize('admin'), controller.createMember);
+router.delete('/teams/:teamId/members/:memberId', authorize('admin'), controller.removeMember);
+router.patch('/members/:memberId', authorize('admin'), controller.updateMember);
+
+module.exports = router;

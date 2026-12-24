@@ -117,6 +117,29 @@ const companySchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User'
     },
+    // Sales Team Attribution & Free Exception Tracking
+    createdBySalesUserId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true
+    },
+    assignedToSalesUserId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true
+    },
+    salesTeamId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'SalesTeam',
+      default: null,
+      index: true
+    },
+    freeExceptionsGrantedAt: {
+      type: [Date],
+      default: []
+    },
     subscriptionStatus: {
       type: String,
       enum: ['active', 'inactive', 'expired'],

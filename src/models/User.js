@@ -23,9 +23,14 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false
     },
+    fullName: {
+      type: String,
+      trim: true,
+      default: ''
+    },
     role: {
       type: String,
-      enum: ['admin', 'company', 'candidate'],
+      enum: ['admin', 'company', 'candidate', 'sales_leader', 'sales_agent'],
       required: true,
       default: 'candidate'
     },
@@ -44,8 +49,14 @@ const userSchema = new mongoose.Schema(
     },
     accountType: {
       type: String,
-      enum: ['company', 'individual_hr', 'candidate'],
+      enum: ['company', 'individual_hr', 'candidate', 'sales'],
       default: 'candidate'
+    },
+    salesTeamId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'SalesTeam',
+      default: null,
+      index: true
     },
     mustChangePassword: {
       type: Boolean,
