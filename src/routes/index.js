@@ -12,7 +12,7 @@ const recommendationRoutes = require('./recommendation.routes');
 const adminNotificationRoutes = require('./adminNotification.routes');
 const paymentRoutes = require('./payment.routes');
 const jobPostLinkRoutes = require('./jobPostLink.routes');
-const { getStats, recordVisit } = require('../controllers/stats.controller');
+const { getStats, recordVisit, getJobAvailability } = require('../controllers/stats.controller');
 
 const mongoose = require('mongoose');
 
@@ -31,6 +31,7 @@ router.get('/health', (req, res) => {
 
 // Public stats and visit tracking
 router.get('/stats', getStats);
+router.get('/stats/job-availability', getJobAvailability);
 router.post('/stats/visit', recordVisit);
 
 router.use('/auth', authRoutes);

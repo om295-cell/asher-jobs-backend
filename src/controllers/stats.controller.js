@@ -5,8 +5,10 @@ const SiteVisit = require('../models/SiteVisit');
 const SystemSetting = require('../models/SystemSetting');
 const { connectDB } = require('../config/db');
 
-let statsCache = { data: null, expiresAt: 0 };
+const statsCache = { data: null, expiresAt: 0 };
 const STATS_CACHE_TTL_MS = 30000; // 30 seconds
+let jobAvailabilityCache = { data: null, expiresAt: 0 };
+const JOB_AVAILABILITY_TTL_MS = 60000; // 60 seconds
 
 // Preserve the last verified positive count per metric so a transient DB flicker
 // never resets a homepage insight back to 0.
@@ -226,4 +228,61 @@ async function recordVisit(req, res) {
   }
 }
 
-module.exports = { getStats, recordVisit };
+/**
+ * GET /api/stats/job-availability
+ * Public read-only endpoint returning aggregated { [jobId]: availableCount }
+ * strictly for jobs with >= 1 available candidate. Exposes NO personal data.
+ */
+async function getJobAvailability(req, res) {
+  try {
+    const now = Date.now();
+    if (jobAvailabilityCache.data && now < jobAvailabilityCache.expiresAt) {
+      return res.status(200).json({
+        success: true,
+        data: jobAvailabilityCache.data
+      });
+    }
+
+    const isDbConnected = await ensureDbConnected();
+    if (!isDbConnected) {
+      if (jobAvailabilityCache.data) {
+        return res.status(200).json({
+          success: true,
+          data: jobAvailabilityCache.data
+        });
+      }
+      return res.status(503).json({
+        success: false,
+        code: 'STATS_UNAVAILABLE',
+        message: 'Job availability counts are temporarily unavailable.'
+      });
+    }
+
+    const cartService = require('../services/cart.service');
+    const counts = await cartService.getAvailableJobCounts('');
+    jobAvailabilityCache = {
+      data: counts,
+      expiresAt: now + JOB_AVAILABILITY_TTL_MS
+    };
+
+    return res.status(200).json({
+      success: true,
+      data: counts
+    });
+  } catch (err) {
+    console.error('[stats] Error in getJobAvailability:', err.message);
+    if (jobAvailabilityCache.data) {
+      return res.status(200).json({
+        success: true,
+        data: jobAvailabilityCache.data
+      });
+    }
+    return res.status(503).json({
+      success: false,
+      code: 'STATS_UNAVAILABLE',
+      message: 'Failed to load job availability counts.'
+    });
+  }
+}
+
+module.exports = { getStats, recordVisit, getJobAvailability };
