@@ -139,6 +139,21 @@ async function toggleBlockCompany(req, res, next) {
   }
 }
 
+async function deleteCompany(req, res, next) {
+  try {
+    const company = await employerAccountService.updateAccountStatus(
+      req.params.id,
+      'removed',
+      req.body?.reason || 'Deleted by super admin',
+      req.user,
+      req
+    );
+    return successResponse(res, { _id: company._id }, `تم حذف حساب الشركة "${company.companyName}" بنجاح.`);
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function updateCompanySubscription(req, res, next) {
   try {
     const company = await adminService.updateCompanySubscription(req.params.id, req.body, req.user, req);
@@ -790,6 +805,7 @@ module.exports = {
   approveCompany,
   rejectCompany,
   toggleBlockCompany,
+  deleteCompany,
   updateCompanySubscription,
   getCompanyOrders,
   updateCompanyOrderStatus,

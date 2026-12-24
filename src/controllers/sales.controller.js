@@ -166,6 +166,38 @@ async function getAnalytics(req, res, next) {
   }
 }
 
+// Admin-sent sales leads
+async function listLeads(req, res, next) {
+  try {
+    const result = await salesService.listSalesLeads(req.user, {
+      status: req.query.status || '',
+      teamId: req.query.teamId || '',
+      assignedToUserId: req.query.assignedToUserId || ''
+    });
+    return successResponse(res, result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function createLead(req, res, next) {
+  try {
+    const lead = await salesService.createSalesLead(req.user, req.body || {});
+    return successResponse(res, lead, 'تم إرسال بيانات الشركة إلى عضو المبيعات بنجاح.', 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function cancelLead(req, res, next) {
+  try {
+    const lead = await salesService.cancelSalesLead(req.user, req.params.leadId);
+    return successResponse(res, lead, 'تم إلغاء الطلب.');
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getConfig,
   updateConfig,
@@ -183,5 +215,8 @@ module.exports = {
   listFreeRequests,
   createFreeRequest,
   reviewFreeRequest,
+  listLeads,
+  createLead,
+  cancelLead,
   getAnalytics
 };

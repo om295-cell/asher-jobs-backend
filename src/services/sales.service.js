@@ -6,6 +6,7 @@ const Company = require('../models/Company');
 const SalesConfig = require('../models/SalesConfig');
 const SalesTeam = require('../models/SalesTeam');
 const SalesSale = require('../models/SalesSale');
+const SalesLead = require('../models/SalesLead');
 const FreeSubscriptionRequest = require('../models/FreeSubscriptionRequest');
 const Subscription = require('../models/Subscription');
 const { normalizeEgyptianPhone } = require('../utils/phoneNormalizer');
@@ -68,6 +69,9 @@ function resolvePeriodBounds(period = 'monthly', referenceDateStr = null) {
 
   const p = String(period || 'monthly').toLowerCase();
 
+  let query = {};
+  let prevQuery = {};
+
   if (p === 'daily') {
     start = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 0, 0, 0));
     end = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 23, 59, 59, 999));
@@ -75,14 +79,21 @@ function resolvePeriodBounds(period = 'monthly', referenceDateStr = null) {
     prevEnd = new Date(end.getTime() - 86400000);
     label = parts.cairoDate;
     prevLabel = getCairoParts(prevStart).cairoDate;
+    query = { cairoDate: label };
+    prevQuery = { cairoDate: prevLabel };
   } else if (p === 'weekly') {
     // Rolling 7-day window ending today
     end = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 23, 59, 59, 999));
     start = new Date(Date.UTC(parts.year, parts.month - 1, parts.day - 6, 0, 0, 0));
     prevEnd = new Date(start.getTime() - 1);
     prevStart = new Date(Date.UTC(parts.year, parts.month - 1, parts.day - 13, 0, 0, 0));
-    label = `${getCairoParts(start).cairoDate} → ${parts.cairoDate}`;
-    prevLabel = `${getCairoParts(prevStart).cairoDate} → ${getCairoParts(prevEnd).cairoDate}`;
+    const startDateStr = getCairoParts(start).cairoDate;
+    const prevStartStr = getCairoParts(prevStart).cairoDate;
+    const prevEndStr = getCairoParts(prevEnd).cairoDate;
+    label = `${startDateStr} → ${parts.cairoDate}`;
+    prevLabel = `${prevStartStr} → ${prevEndStr}`;
+    query = { cairoDate: { $gte: startDateStr, $lte: parts.cairoDate } };
+    prevQuery = { cairoDate: { $gte: prevStartStr, $lte: prevEndStr } };
   } else if (p === 'quarterly') {
     const q = Math.ceil(parts.month / 3);
     const qStartMonth = (q - 1) * 3;
@@ -94,6 +105,8 @@ function resolvePeriodBounds(period = 'monthly', referenceDateStr = null) {
     label = `${parts.year}-Q${q}`;
     const prevParts = getCairoParts(prevStart);
     prevLabel = `${prevParts.year}-Q${Math.ceil(prevParts.month / 3)}`;
+    query = { cairoQuarter: label };
+    prevQuery = { cairoQuarter: prevLabel };
   } else if (p === 'yearly') {
     start = new Date(Date.UTC(parts.year, 0, 1, 0, 0, 0));
     end = new Date(Date.UTC(parts.year, 11, 31, 23, 59, 59, 999));
@@ -101,6 +114,8 @@ function resolvePeriodBounds(period = 'monthly', referenceDateStr = null) {
     prevEnd = new Date(Date.UTC(parts.year - 1, 11, 31, 23, 59, 59, 999));
     label = `${parts.year}`;
     prevLabel = `${parts.year - 1}`;
+    query = { cairoYear: label };
+    prevQuery = { cairoYear: prevLabel };
   } else {
     // monthly (default)
     start = new Date(Date.UTC(parts.year, parts.month - 1, 1, 0, 0, 0));
@@ -109,6 +124,8 @@ function resolvePeriodBounds(period = 'monthly', referenceDateStr = null) {
     prevEnd = new Date(Date.UTC(parts.year, parts.month - 1, 0, 23, 59, 59, 999));
     label = parts.cairoMonth;
     prevLabel = getCairoParts(prevStart).cairoMonth;
+    query = { cairoMonth: label };
+    prevQuery = { cairoMonth: prevLabel };
   }
 
   return {
@@ -116,11 +133,13 @@ function resolvePeriodBounds(period = 'monthly', referenceDateStr = null) {
     start,
     end,
     label,
+    query,
     monthKeys: getMonthKeysInRange(start, end),
     prev: {
       start: prevStart,
       end: prevEnd,
       label: prevLabel,
+      query: prevQuery,
       monthKeys: getMonthKeysInRange(prevStart, prevEnd)
     }
   };
@@ -473,15 +492,7 @@ async function resolveTargetSalesUser(actingUser, assignToUserId = null) {
     return u;
   }
 
-  if (actingUser.role === 'sales_leader' && assignToUserId && String(assignToUserId) !== String(actingUser._id)) {
-    const team = await SalesTeam.findById(actingUser.salesTeamId).lean();
-    const isOwnMember = (team?.memberIds || []).some((id) => String(id) === String(assignToUserId));
-    if (!isOwnMember) {
-      throw { statusCode: 403, message: 'يمكنك الإسناد فقط لأعضاء فريقك.', code: 'FORBIDDEN_ASSIGN' };
-    }
-    return User.findById(assignToUserId);
-  }
-
+  // Team leaders and agents can never reassign created accounts/sales to someone else — only Super Admin can send leads/assign accounts
   return actingUser;
 }
 
@@ -624,6 +635,13 @@ async function createPaidAccountBySales(actingUser, payload) {
     notes: String(payload.notes || '').trim()
   });
 
+  if (payload.leadId && mongoose.Types.ObjectId.isValid(payload.leadId)) {
+    await SalesLead.findOneAndUpdate(
+      { _id: payload.leadId, assignedToUserId: targetUser._id, status: 'assigned' },
+      { $set: { status: 'converted', convertedCompanyId: company._id, convertedSaleId: sale._id, convertedAt: new Date() } }
+    );
+  }
+
   return {
     company,
     sale,
@@ -706,13 +724,23 @@ async function renewPaidSubscriptionBySales(actingUser, companyId, payload) {
     notes: String(payload.notes || '').trim()
   });
 
+  if (payload.leadId && mongoose.Types.ObjectId.isValid(payload.leadId)) {
+    await SalesLead.findOneAndUpdate(
+      { _id: payload.leadId, assignedToUserId: targetUser._id, status: 'assigned' },
+      { $set: { status: 'converted', convertedCompanyId: company._id, convertedSaleId: sale._id, convertedAt: new Date() } }
+    );
+  }
+
   return { company, sale };
 }
 
 /**
- * Team Leader assigns / sends a company account to one of his team members
+ * Only Super Admin can assign/send a company account to a sales team member
  */
 async function assignAccountToMember(actingUser, companyId, targetMemberId) {
+  if (actingUser.role !== 'admin') {
+    throw { statusCode: 403, message: 'فقط المدير العام يمكنه إرسال أو إسناد بيانات الشركات لأعضاء المبيعات.', code: 'ADMIN_ONLY' };
+  }
   const company = await Company.findById(companyId);
   if (!company || company.isDeleted) {
     throw { statusCode: 404, message: 'الحساب غير موجود.', code: 'COMPANY_NOT_FOUND' };
@@ -1010,6 +1038,7 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
           ownCountedCommission: 0,
           ownUncountedSales: 0,
           ownCountedSales: 0,
+          netGiftEarned: 0,
           totalEarnings: 0,
           monthsUnlocked: 0,
           currentMonthUnlocked: false
@@ -1057,11 +1086,11 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
   // Group paid sales by (teamId -> monthKey -> userId -> sum)
   const monthlyBucket = new Map();
   for (const s of salesInRange) {
-    const tId = String(s.teamId);
+    const tId = String(s.teamId?._id || s.teamId);
     const tEntry = teamMap.get(tId);
     if (!tEntry) continue;
 
-    const uId = String(s.salesUserId);
+    const uId = String(s.salesUserId?._id || s.salesUserId);
     const isPaid = s.paymentType === 'paid' && s.amountEgp > 0;
     const isNew = s.saleType === 'new_account';
 
@@ -1149,6 +1178,7 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
         const tlOwnMonthSales = mUsers.get(tEntry.leader._id) || 0;
         if (allHitThisMonth) {
           tEntry.leader.monthsUnlocked += 1;
+          tEntry.leader.netGiftEarned += cfg.netGiftEgp;
           tEntry.leader.ownCountedSales += tlOwnMonthSales;
           tEntry.leader.ownCountedCommission += Math.round(tlOwnMonthSales * (cfg.tlSoloBonusRatePct / 100));
         } else {
@@ -1169,7 +1199,10 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
       teamPayout += agent.totalEarnings;
     }
     if (tEntry.leader) {
-      tEntry.leader.totalEarnings = tEntry.leader.teamOverrideCommission + tEntry.leader.ownCountedCommission;
+      tEntry.leader.totalEarnings =
+        tEntry.leader.teamOverrideCommission +
+        tEntry.leader.ownCountedCommission +
+        tEntry.leader.netGiftEarned;
       teamPayout += tEntry.leader.totalEarnings;
     }
     tEntry.totalCommissionsAndGifts = teamPayout;
@@ -1199,12 +1232,12 @@ async function getAnalytics(actingUser, { period = 'monthly', referenceDate = nu
   const teamIds = teams.map((t) => t._id);
 
   const [currentSales, prevSales] = await Promise.all([
-    SalesSale.find({ teamId: { $in: teamIds }, saleDate: { $gte: bounds.start, $lte: bounds.end } })
+    SalesSale.find({ teamId: { $in: teamIds }, ...bounds.query })
       .populate('salesUserId', 'fullName role email phone')
       .populate('createdByUserId', 'fullName role')
       .sort({ saleDate: -1 })
       .lean(),
-    SalesSale.find({ teamId: { $in: teamIds }, saleDate: { $gte: bounds.prev.start, $lte: bounds.prev.end } }).lean()
+    SalesSale.find({ teamId: { $in: teamIds }, ...bounds.prev.query }).lean()
   ]);
 
   const currentTeams = await computeSnapshot(teams, currentSales, cfg, bounds.monthKeys);
@@ -1304,6 +1337,86 @@ async function getAnalytics(actingUser, { period = 'monthly', referenceDate = nu
   };
 }
 
+// ============================================================================
+// ADMIN-SENT SALES LEADS (Super Admin sends data -> Sales member creates account -> adds to their target)
+// ============================================================================
+async function createSalesLead(adminUser, payload) {
+  const assignedToUserId = payload.assignedToUserId;
+  if (!assignedToUserId || !mongoose.Types.ObjectId.isValid(assignedToUserId)) {
+    throw { statusCode: 400, message: 'يرجى اختيار مندوب المبيعات أو قائد الفريق.', code: 'TARGET_REQUIRED' };
+  }
+  const targetUser = await User.findById(assignedToUserId).lean();
+  if (!targetUser || !['sales_leader', 'sales_agent'].includes(targetUser.role)) {
+    throw { statusCode: 404, message: 'عضو المبيعات غير موجود.', code: 'MEMBER_NOT_FOUND' };
+  }
+  if (!targetUser.salesTeamId) {
+    throw { statusCode: 400, message: 'هذا العضو غير مرتبط بفريق مبيعات حالياً.', code: 'NO_TEAM' };
+  }
+
+  const companyName = String(payload.companyName || '').trim();
+  if (!companyName) throw { statusCode: 400, message: 'اسم الشركة مطلوب.', code: 'NAME_REQUIRED' };
+
+  const rawPhone = String(payload.phone || '').trim();
+  const norm = normalizeEgyptianPhone(rawPhone);
+  if (!norm.isValid) throw { statusCode: 400, message: 'يرجى إدخال رقم هاتف مصري صحيح (11 رقم).', code: 'INVALID_PHONE' };
+
+  const suggestedPlan = ['Basic', 'Gold', 'Platinum'].includes(payload.suggestedPlan) ? payload.suggestedPlan : 'Basic';
+
+  const lead = await SalesLead.create({
+    companyName,
+    contactPerson: String(payload.contactPerson || companyName).trim(),
+    phone: norm.local,
+    phoneNormalized: norm.normalized,
+    email: String(payload.email || '').trim().toLowerCase(),
+    governorate: String(payload.governorate || 'الشرقية').trim(),
+    area: String(payload.area || 'العاشر من رمضان').trim(),
+    suggestedPlan,
+    notes: String(payload.notes || '').trim(),
+    assignedToUserId: targetUser._id,
+    teamId: targetUser.salesTeamId,
+    sentByAdminId: adminUser._id,
+    status: 'assigned'
+  });
+
+  return SalesLead.findById(lead._id)
+    .populate('assignedToUserId', 'fullName email phone role')
+    .populate('teamId', 'name')
+    .populate('sentByAdminId', 'fullName email')
+    .lean();
+}
+
+async function listSalesLeads(actingUser, { status = '', teamId = '', assignedToUserId = '' } = {}) {
+  const filter = {};
+  if (status && ['assigned', 'converted', 'cancelled'].includes(status)) filter.status = status;
+
+  if (actingUser.role === 'admin') {
+    if (teamId) filter.teamId = teamId;
+    if (assignedToUserId) filter.assignedToUserId = assignedToUserId;
+  } else {
+    // Both sales_agent and sales_leader see ONLY leads directly sent to them
+    filter.assignedToUserId = actingUser._id;
+  }
+
+  return SalesLead.find(filter)
+    .populate('assignedToUserId', 'fullName email phone role')
+    .populate('teamId', 'name')
+    .populate('sentByAdminId', 'fullName email')
+    .sort({ status: 1, createdAt: -1 })
+    .limit(200)
+    .lean();
+}
+
+async function cancelSalesLead(adminUser, leadId) {
+  const lead = await SalesLead.findById(leadId);
+  if (!lead) throw { statusCode: 404, message: 'البيانات غير موجودة.', code: 'LEAD_NOT_FOUND' };
+  if (lead.status === 'converted') {
+    throw { statusCode: 400, message: 'لا يمكن إلغاء بيانات تم تحويلها بالفعل إلى حساب واشتراك.', code: 'ALREADY_CONVERTED' };
+  }
+  lead.status = 'cancelled';
+  await lead.save();
+  return lead.toObject();
+}
+
 module.exports = {
   getCairoParts,
   getSalesConfig,
@@ -1323,5 +1436,9 @@ module.exports = {
   submitFreeExceptionRequest,
   reviewFreeExceptionRequest,
   listFreeExceptionRequests,
-  getAnalytics
+  createSalesLead,
+  listSalesLeads,
+  cancelSalesLead,
+  getAnalytics,
+  computeSnapshot
 };

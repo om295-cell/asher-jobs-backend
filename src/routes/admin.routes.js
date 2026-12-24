@@ -57,6 +57,7 @@ router.get('/companies/:id', adminController.getCompany);
 router.patch('/companies/:id/approve', adminController.approveCompany);
 router.patch('/companies/:id/reject', adminController.rejectCompany);
 router.patch('/companies/:id/block', adminController.toggleBlockCompany);
+router.delete('/companies/:id', adminController.deleteCompany);
 router.patch('/companies/:id/subscription', adminController.updateCompanySubscription);
 router.get('/companies/:id/orders', adminController.getCompanyOrders);
 router.patch('/companies/:id/orders/:orderId/status', adminController.updateCompanyOrderStatus);

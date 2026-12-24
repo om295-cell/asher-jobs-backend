@@ -14,7 +14,12 @@ router.get('/analytics', authorize('admin', 'sales_leader', 'sales_agent'), cont
 router.get('/companies/check-phone', authorize('admin', 'sales_leader', 'sales_agent'), controller.checkCompanyPhone);
 router.post('/companies', authorize('admin', 'sales_leader', 'sales_agent'), controller.createPaidCompany);
 router.post('/companies/:companyId/renew', authorize('admin', 'sales_leader', 'sales_agent'), controller.renewPaidCompany);
-router.post('/companies/:companyId/assign', authorize('admin', 'sales_leader'), controller.assignCompany);
+router.post('/companies/:companyId/assign', authorize('admin'), controller.assignCompany);
+
+// Admin-sent company leads (Super Admin sends -> Sales member converts -> adds to their target)
+router.get('/leads', authorize('admin', 'sales_leader', 'sales_agent'), controller.listLeads);
+router.post('/leads', authorize('admin'), controller.createLead);
+router.patch('/leads/:leadId/cancel', authorize('admin'), controller.cancelLead);
 
 // Free 1-month exception requests
 router.get('/free-requests', authorize('admin', 'sales_leader', 'sales_agent'), controller.listFreeRequests);
