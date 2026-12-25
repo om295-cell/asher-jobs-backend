@@ -7,6 +7,7 @@ const SalesConfig = require('../models/SalesConfig');
 const SalesTeam = require('../models/SalesTeam');
 const SalesSale = require('../models/SalesSale');
 const SalesLead = require('../models/SalesLead');
+const SalesPasswordResetLog = require('../models/SalesPasswordResetLog');
 const FreeSubscriptionRequest = require('../models/FreeSubscriptionRequest');
 const Subscription = require('../models/Subscription');
 const AdminNotification = require('../models/AdminNotification');
@@ -447,7 +448,7 @@ function countRecentFreeExceptions(company) {
   return (company?.freeExceptionsGrantedAt || []).filter((d) => new Date(d).getTime() >= cutoff).length;
 }
 
-async function checkCompanyByPhone(rawPhone) {
+async function checkCompanyByPhone(rawPhone, actingUser = null) {
   const cleaned = String(rawPhone || '').trim();
   if (!cleaned) {
     throw { statusCode: 400, message: 'رقم الهاتف مطلوب للبحث.', code: 'PHONE_REQUIRED' };
@@ -478,11 +479,14 @@ async function checkCompanyByPhone(rawPhone) {
     .lean();
 
   const cfg = await getSalesConfig();
+  const actingId = actingUser ? String(actingUser._id || actingUser.id || '') : '';
   return {
     exists: companies.length > 0,
     count: companies.length,
     companies: companies.map((c) => {
       const freeUsedInYear = countRecentFreeExceptions(c);
+      const ownerId = c.assignedToSalesUserId?._id ? String(c.assignedToSalesUserId._id) : String(c.assignedToSalesUserId || '');
+      const canResetPassword = Boolean(actingUser && (actingUser.role === 'admin' || (actingId && ownerId === actingId)));
       return {
         _id: c._id,
         companyName: c.companyName,
@@ -500,7 +504,8 @@ async function checkCompanyByPhone(rawPhone) {
         salesTeam: c.salesTeamId || null,
         freeExceptionsUsedLastYear: freeUsedInYear,
         annualCompanyFreeLimit: cfg.annualCompanyFreeLimit,
-        canReceiveFreeException: freeUsedInYear < cfg.annualCompanyFreeLimit
+        canReceiveFreeException: freeUsedInYear < cfg.annualCompanyFreeLimit,
+        canResetPassword
       };
     })
   };
@@ -1282,8 +1287,12 @@ async function getAnalytics(actingUser, { period = 'monthly', referenceDate = nu
     const prevMe = prevMyTeam?.agents.find((a) => a._id === myId) || null;
     const myFreeQuota = await getAgentFreeExceptionQuota(actingUser._id);
     const mySales = currentSales.filter((s) => String(s.salesUserId?._id || s.salesUserId) === myId);
-    const myAssignedCompanies = await Company.find({ assignedToSalesUserId: actingUser._id, isDeleted: { $ne: true } })
-      .select('companyName contactPerson phone email subscriptionPlan subscriptionStatus subscriptionEndDate governorate area')
+    const myAssignedCompanies = await Company.find({
+      assignedToSalesUserId: actingUser._id,
+      isDeleted: { $ne: true },
+      isDummyTrial: { $ne: true }
+    })
+      .select('companyName contactPerson phone email subscriptionPlan subscriptionStatus subscriptionEndDate governorate area assignedToSalesUserId')
       .sort({ updatedAt: -1 })
       .limit(100)
       .lean();
@@ -1300,7 +1309,7 @@ async function getAnalytics(actingUser, { period = 'monthly', referenceDate = nu
       deltaDealsPct: calcDeltaPct(me?.paidDeals || 0, prevMe?.paidDeals || 0),
       freeQuota: myFreeQuota,
       sales: mySales,
-      assignedCompanies: myAssignedCompanies
+      assignedCompanies: myAssignedCompanies.map((c) => ({ ...c, canResetPassword: true }))
     };
   }
 
@@ -1337,12 +1346,21 @@ async function getAnalytics(actingUser, { period = 'monthly', referenceDate = nu
   let assignedCompanies = [];
   if (actingUser.role === 'sales_leader') {
     freeQuota = await getAgentFreeExceptionQuota(actingUser._id);
-    assignedCompanies = await Company.find({ salesTeamId: actingUser.salesTeamId, isDeleted: { $ne: true } })
+    const leaderIdStr = String(actingUser._id);
+    const rawCompanies = await Company.find({
+      salesTeamId: actingUser.salesTeamId,
+      isDeleted: { $ne: true },
+      isDummyTrial: { $ne: true }
+    })
       .populate('assignedToSalesUserId', 'fullName role')
       .select('companyName contactPerson phone email subscriptionPlan subscriptionStatus subscriptionEndDate assignedToSalesUserId governorate area')
       .sort({ updatedAt: -1 })
       .limit(150)
       .lean();
+    assignedCompanies = rawCompanies.map((c) => ({
+      ...c,
+      canResetPassword: String(c.assignedToSalesUserId?._id || c.assignedToSalesUserId || '') === leaderIdStr
+    }));
   }
 
   return {
@@ -1658,6 +1676,129 @@ async function markDummyTrialsSeen(actingUser) {
   return { success: true };
 }
 
+// ============================================================================
+// COMPANY PASSWORD RESET BY ASSIGNED SALES REP / LEADER
+// (Strictly for companies subscribed with the person resetting the password;
+//  notifies both Team Leader and Super Admin immediately)
+// ============================================================================
+async function resetCompanyPasswordBySales(actingUser, companyId, req = null) {
+  if (!mongoose.Types.ObjectId.isValid(companyId)) {
+    throw { statusCode: 400, message: 'معرف الشركة غير صحيح.', code: 'INVALID_ID' };
+  }
+
+  const company = await Company.findById(companyId);
+  if (!company || company.isDeleted || company.isDummyTrial) {
+    throw { statusCode: 404, message: 'حساب الشركة غير موجود.', code: 'COMPANY_NOT_FOUND' };
+  }
+
+  const isAdmin = actingUser.role === 'admin';
+  const isOwner = Boolean(company.assignedToSalesUserId && String(company.assignedToSalesUserId) === String(actingUser._id));
+  if (!isAdmin && !isOwner) {
+    throw {
+      statusCode: 403,
+      message: 'يمكنك فقط إعادة تعيين كلمة المرور للشركات المشتركة معك أنت.',
+      code: 'NOT_SUBSCRIBED_WITH_YOU'
+    };
+  }
+
+  const companyUser = await User.findById(company.userId).select('+tokenVersion');
+  if (!companyUser) {
+    throw { statusCode: 404, message: 'حساب دخول الشركة غير موجود.', code: 'USER_NOT_FOUND' };
+  }
+
+  const tempPassword = `Temp@${crypto.randomInt(1000, 9999)}`;
+  const passwordHash = await bcrypt.hash(tempPassword, 10);
+
+  companyUser.passwordHash = passwordHash;
+  companyUser.mustChangePassword = true;
+  companyUser.loginFailedCount = 0;
+  companyUser.loginLockedUntil = null;
+  companyUser.tokenVersion = (companyUser.tokenVersion || 0) + 1;
+  await companyUser.save();
+
+  company.mustChangePassword = true;
+  await company.save();
+
+  const teamId = company.salesTeamId || actingUser.salesTeamId || null;
+  const team = teamId ? await SalesTeam.findById(teamId).select('name').lean() : null;
+  const repLabel = actingUser.fullName || actingUser.email || actingUser.phone || 'عضو مبيعات';
+  const roleLabel = actingUser.role === 'sales_leader' ? 'قائد فريق' : actingUser.role === 'admin' ? 'المدير العام' : 'مندوب مبيعات';
+
+  // Log for Team Leader notification & audit trail (never store plaintext password!)
+  await SalesPasswordResetLog.create({
+    companyId: company._id,
+    companyName: company.companyName || '',
+    companyPhone: company.phone || '',
+    companyEmail: company.email || '',
+    resetByUserId: actingUser._id,
+    resetByRole: actingUser.role,
+    teamId,
+    leaderSeenAt: actingUser.role === 'sales_leader' || actingUser.role === 'admin' ? new Date() : null
+  }).catch(() => {});
+
+  // Notify Super Admin immediately
+  await AdminNotification.create({
+    type: 'SALES_COMPANY_PASSWORD_RESET',
+    priority: 'medium',
+    title: `إعادة تعيين كلمة مرور شركة: ${company.companyName}`,
+    message: `قام ${repLabel} (${roleLabel}${team?.name ? ` — ${team.name}` : ''}) بإعادة تعيين كلمة المرور لحساب الشركة (${company.companyName} — ${company.phone}). سيُلزم العميل بتغيير كلمة المرور فور تسجيل الدخول.`,
+    status: 'unread'
+  }).catch(() => {});
+
+  await logActivity({
+    actorId: actingUser._id,
+    actorRole: actingUser.role,
+    companyId: company._id,
+    action: 'SALES_RESET_COMPANY_PASSWORD',
+    entityType: 'Company',
+    entityId: company._id,
+    metadata: { companyName: company.companyName, teamId, resetBy: repLabel },
+    req
+  }).catch(() => {});
+
+  return {
+    company: {
+      _id: company._id,
+      companyName: company.companyName,
+      email: company.email,
+      phone: company.phone
+    },
+    credentials: {
+      email: company.email,
+      phone: company.phone,
+      tempPassword
+    }
+  };
+}
+
+async function listSalesPasswordResets(actingUser, { teamId = '' } = {}) {
+  const filter = {};
+  if (actingUser.role === 'admin') {
+    if (teamId) filter.teamId = teamId;
+  } else if (actingUser.role === 'sales_leader') {
+    filter.teamId = actingUser.salesTeamId;
+  } else {
+    filter.resetByUserId = actingUser._id;
+  }
+
+  return SalesPasswordResetLog.find(filter)
+    .populate('resetByUserId', 'fullName role email phone')
+    .populate('teamId', 'name')
+    .sort({ createdAt: -1 })
+    .limit(150)
+    .lean();
+}
+
+async function markPasswordResetsSeen(actingUser) {
+  if (actingUser.role === 'sales_leader') {
+    await SalesPasswordResetLog.updateMany(
+      { teamId: actingUser.salesTeamId, leaderSeenAt: null },
+      { $set: { leaderSeenAt: new Date() } }
+    );
+  }
+  return { success: true };
+}
+
 module.exports = {
   getCairoParts,
   getSalesConfig,
@@ -1683,6 +1824,9 @@ module.exports = {
   createDummyTrialAccount,
   listDummyTrialAccounts,
   markDummyTrialsSeen,
+  resetCompanyPasswordBySales,
+  listSalesPasswordResets,
+  markPasswordResetsSeen,
   getAnalytics,
   computeSnapshot
 };

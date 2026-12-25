@@ -84,7 +84,7 @@ async function removeMember(req, res, next) {
 // Companies (Sales Agent, Team Leader, Admin)
 async function checkCompanyPhone(req, res, next) {
   try {
-    const result = await salesService.checkCompanyByPhone(req.query.phone || '');
+    const result = await salesService.checkCompanyByPhone(req.query.phone || '', req.user);
     return successResponse(res, result);
   } catch (err) {
     next(err);
@@ -225,6 +225,33 @@ async function markDummyTrialsSeen(req, res, next) {
   }
 }
 
+// Company password reset by assigned sales rep / leader
+async function resetCompanyPassword(req, res, next) {
+  try {
+    const result = await salesService.resetCompanyPasswordBySales(req.user, req.params.companyId, req);
+    return successResponse(res, result, 'تم إعادة تعيين كلمة المرور وإرسال إشعار لقائد الفريق والمدير العام.');
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function listPasswordResets(req, res, next) {
+  try {
+    const list = await salesService.listSalesPasswordResets(req.user, { teamId: req.query.teamId || '' });
+    return successResponse(res, list);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function markPasswordResetsSeen(req, res, next) {
+  try {
+    return successResponse(res, await salesService.markPasswordResetsSeen(req.user));
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getConfig,
   updateConfig,
@@ -248,5 +275,8 @@ module.exports = {
   createDummyTrial,
   listDummyTrials,
   markDummyTrialsSeen,
+  resetCompanyPassword,
+  listPasswordResets,
+  markPasswordResetsSeen,
   getAnalytics
 };

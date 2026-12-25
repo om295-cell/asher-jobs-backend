@@ -14,7 +14,12 @@ router.get('/analytics', authorize('admin', 'sales_leader', 'sales_agent'), cont
 router.get('/companies/check-phone', authorize('admin', 'sales_leader', 'sales_agent'), controller.checkCompanyPhone);
 router.post('/companies', authorize('admin', 'sales_leader', 'sales_agent'), controller.createPaidCompany);
 router.post('/companies/:companyId/renew', authorize('admin', 'sales_leader', 'sales_agent'), controller.renewPaidCompany);
+router.post('/companies/:companyId/reset-password', authorize('admin', 'sales_leader', 'sales_agent'), controller.resetCompanyPassword);
 router.post('/companies/:companyId/assign', authorize('admin'), controller.assignCompany);
+
+// Password reset notifications & audit log
+router.get('/password-resets', authorize('admin', 'sales_leader', 'sales_agent'), controller.listPasswordResets);
+router.post('/password-resets/mark-seen', authorize('sales_leader'), controller.markPasswordResetsSeen);
 
 // Admin-sent company leads (Super Admin sends -> Sales member converts -> adds to their target)
 router.get('/leads', authorize('admin', 'sales_leader', 'sales_agent'), controller.listLeads);

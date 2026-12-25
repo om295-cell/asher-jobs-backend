@@ -4,7 +4,7 @@ const adminNotificationSchema = new mongoose.Schema(
   {
     type: {
       type: String,
-      enum: ['CHAIN_LINKED_RECOMMENDATION', 'PHONE_CONFLICT_DIFFERENT_NAMES', 'INSTAPAY_PAYMENT_CLICK', 'DUMMY_TRIAL_CREATED', 'GENERAL'],
+      enum: ['CHAIN_LINKED_RECOMMENDATION', 'PHONE_CONFLICT_DIFFERENT_NAMES', 'INSTAPAY_PAYMENT_CLICK', 'DUMMY_TRIAL_CREATED', 'SALES_COMPANY_PASSWORD_RESET', 'GENERAL'],
       required: true,
       index: true
     },
