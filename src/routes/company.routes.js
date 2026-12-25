@@ -13,7 +13,8 @@ router.use(authenticate, authorize('company', 'admin'), requirePasswordChanged);
 router.get('/me', companyController.getMyCompany);
 router.put('/me', companyController.updateMyCompany);
 router.get('/me/dashboard', companyController.getDashboardStats);
-router.post('/job-suggestions', companyController.suggestJob);
+router.get('/job-suggestions/mine', requireApprovedCompany, requireActiveSubscription(), companyController.getMyJobSuggestions);
+router.post('/job-suggestions', requireApprovedCompany, requireActiveSubscription(), companyController.suggestJob);
 
 // Entitlements & Quotas
 router.get('/entitlements', requireApprovedCompany, companyController.getEntitlements);

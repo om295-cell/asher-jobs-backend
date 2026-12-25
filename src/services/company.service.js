@@ -63,34 +63,61 @@ async function getCompanyDashboardStats(companyId) {
   };
 }
 
-async function suggestJobTitle(companyId, { proposedTitle, category, notes }, req) {
-  if (!proposedTitle || !proposedTitle.trim()) {
-    throw { statusCode: 400, message: 'Proposed job title is required.', code: 'TITLE_REQUIRED' };
+async function suggestJobTitle(companyOrId, { proposedTitle, category, notes }, req) {
+  const { sanitizeText } = require('../middleware/sanitize.middleware');
+  if (typeof proposedTitle !== 'string') {
+    throw { statusCode: 400, message: 'يرجى إدخال المسمى الوظيفي المقترح كنص صحيح.', code: 'INVALID_TITLE' };
   }
+  const cleanTitle = sanitizeText(proposedTitle, 120);
+  if (cleanTitle.length < 2) {
+    throw { statusCode: 400, message: 'يرجى إدخال المسمى الوظيفي المقترح (حرفين على الأقل).', code: 'TITLE_REQUIRED' };
+  }
+  const cleanCategory = typeof category === 'string' ? sanitizeText(category, 100) : '';
+  const cleanNotes = typeof notes === 'string' ? sanitizeText(notes, 400) : '';
+
+  const company = companyOrId && typeof companyOrId === 'object' && companyOrId._id
+    ? companyOrId
+    : await Company.findById(companyOrId).lean();
+  const companyId = company?._id || companyOrId;
 
   const suggestion = await JobSuggestion.create({
     companyId,
-    proposedTitle: proposedTitle.trim(),
-    category: category || '',
-    notes: notes || '',
+    source: 'subscriber',
+    priority: 2, // High priority ahead of public home-page requests
+    subscriptionPlan: company?.subscriptionPlan || '',
+    whatsappPhone: company?.phone || '',
+    whatsappPhoneNormalized: company?.phoneNormalized || '',
+    requesterName: company?.companyName || '',
+    proposedTitle: cleanTitle,
+    category: cleanCategory,
+    notes: cleanNotes,
     status: 'Pending'
   });
 
   await logActivity({
     actorId: req.user._id,
-    actorRole: 'company',
+    actorRole: req.user.role || 'company',
+    companyId,
     action: 'JOB_SUGGESTION_SUBMITTED',
     entityType: 'Job',
-    metadata: { proposedTitle },
+    metadata: { proposedTitle: cleanTitle, priority: 'subscriber' },
     req
-  });
+  }).catch(() => {});
 
   return suggestion;
+}
+
+async function listMyJobSuggestions(companyId) {
+  return JobSuggestion.find({ companyId })
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .lean();
 }
 
 module.exports = {
   getMyCompanyProfile,
   updateMyCompanyProfile,
   getCompanyDashboardStats,
-  suggestJobTitle
+  suggestJobTitle,
+  listMyJobSuggestions
 };

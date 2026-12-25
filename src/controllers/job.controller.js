@@ -62,9 +62,74 @@ async function mergeDuplicates(req, res, next) {
   }
 }
 
+// Public (no login required): visitors request adding a new job title + WhatsApp number
+async function submitPublicJobRequest(req, res, next) {
+  try {
+    const JobSuggestion = require('../models/JobSuggestion');
+    const { normalizeEgyptianPhone } = require('../utils/phoneNormalizer');
+    const { sanitizeText, escapeRegex } = require('../middleware/sanitize.middleware');
+    const { errorResponse } = require('../utils/response');
+
+    if (typeof req.body?.proposedTitle !== 'string' || typeof req.body?.whatsappPhone !== 'string') {
+      return errorResponse(res, 'بيانات غير صالحة. يرجى إرسال المسمى الوظيفي ورقم الواتساب كنص.', 400, 'INVALID_INPUT_TYPE');
+    }
+
+    const proposedTitle = sanitizeText(req.body.proposedTitle, 120);
+    const rawPhone = sanitizeText(req.body.whatsappPhone, 25);
+    const requesterName = typeof req.body?.requesterName === 'string' ? sanitizeText(req.body.requesterName, 100) : '';
+    const notes = typeof req.body?.notes === 'string' ? sanitizeText(req.body.notes, 400) : '';
+
+    if (proposedTitle.length < 2) {
+      return errorResponse(res, 'يرجى إدخال اسم المسمى الوظيفي المطلوب (من 2 إلى 120 حرفاً).', 400, 'INVALID_TITLE');
+    }
+
+    const phoneCheck = normalizeEgyptianPhone(rawPhone);
+    if (!phoneCheck.isValid) {
+      return errorResponse(res, 'يرجى إدخال رقم واتساب مصري صحيح مكون من 11 رقماً (مثال: 010XXXXXXXX).', 400, 'INVALID_WHATSAPP');
+    }
+
+    const existing = await JobSuggestion.findOne({
+      source: 'public',
+      status: 'Pending',
+      whatsappPhoneNormalized: phoneCheck.normalized,
+      proposedTitle: { $regex: `^${escapeRegex(proposedTitle)}$`, $options: 'i' }
+    }).lean();
+
+    if (existing) {
+      return successResponse(
+        res,
+        { _id: existing._id, proposedTitle: existing.proposedTitle, status: existing.status, duplicate: true },
+        'تم تسجيل طلبك بالفعل وهو قيد المراجعة.'
+      );
+    }
+
+    const doc = await JobSuggestion.create({
+      companyId: null,
+      source: 'public',
+      priority: 1, // Standard priority — subscribed companies have priority 2
+      whatsappPhone: phoneCheck.local,
+      whatsappPhoneNormalized: phoneCheck.normalized,
+      requesterName,
+      proposedTitle,
+      notes,
+      status: 'Pending'
+    });
+
+    return successResponse(
+      res,
+      { _id: doc._id, proposedTitle: doc.proposedTitle, status: doc.status },
+      'تم إرسال طلبك بنجاح! سنقوم بمراجعته وإضافة المسمى الوظيفي لإدراج المرشحين تحته.',
+      201
+    );
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getJobs,
   getCategories,
   syncCatalog,
-  mergeDuplicates
+  mergeDuplicates,
+  submitPublicJobRequest
 };

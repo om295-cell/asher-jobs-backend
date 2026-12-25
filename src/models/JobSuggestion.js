@@ -5,8 +5,40 @@ const jobSuggestionSchema = new mongoose.Schema(
     companyId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Company',
-      required: true,
+      default: null,
       index: true
+    },
+    source: {
+      type: String,
+      enum: ['subscriber', 'public'],
+      default: 'subscriber',
+      index: true
+    },
+    // 2 = active subscriber (high priority), 1 = public home-page visitor (standard)
+    priority: {
+      type: Number,
+      default: 2,
+      index: true
+    },
+    subscriptionPlan: {
+      type: String,
+      default: ''
+    },
+    whatsappPhone: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    whatsappPhoneNormalized: {
+      type: String,
+      trim: true,
+      default: '',
+      index: true
+    },
+    requesterName: {
+      type: String,
+      trim: true,
+      default: ''
     },
     proposedTitle: {
       type: String,
@@ -40,5 +72,7 @@ const jobSuggestionSchema = new mongoose.Schema(
     timestamps: true
   }
 );
+
+jobSuggestionSchema.index({ priority: -1, createdAt: -1 });
 
 module.exports = mongoose.model('JobSuggestion', jobSuggestionSchema);

@@ -513,9 +513,10 @@ async function listJobSuggestions(req, res, next) {
   try {
     const query = {};
     if (req.query.status) query.status = req.query.status;
+    if (req.query.source && ['subscriber', 'public'].includes(req.query.source)) query.source = req.query.source;
     const suggestions = await JobSuggestion.find(query)
-      .populate('companyId', 'name nameAr email industry contactPhone')
-      .sort({ createdAt: -1 })
+      .populate('companyId', 'companyName email industry phone contactPerson subscriptionPlan')
+      .sort({ priority: -1, createdAt: -1 })
       .lean();
     return successResponse(res, suggestions, 'Company job suggestions retrieved');
   } catch (err) {
@@ -534,7 +535,10 @@ async function reviewJobSuggestion(req, res, next) {
     }
 
     suggestion.status = status;
-    if (notes) suggestion.notes = notes;
+    if (notes && typeof notes === 'string') {
+      const { sanitizeText } = require('../middleware/sanitize.middleware');
+      suggestion.notes = sanitizeText(notes, 400);
+    }
     suggestion.reviewedBy = req.user._id;
     suggestion.reviewedAt = new Date();
     await suggestion.save();

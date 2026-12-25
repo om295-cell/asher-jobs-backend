@@ -13,8 +13,31 @@ const Subscription = require('../models/Subscription');
 const AdminNotification = require('../models/AdminNotification');
 const { normalizeEgyptianPhone } = require('../utils/phoneNormalizer');
 const { resolveEffectivePlanPrice } = require('../utils/planPricing');
-const { escapeRegex } = require('../middleware/sanitize.middleware');
+const { escapeRegex, sanitizeText } = require('../middleware/sanitize.middleware');
 const { logActivity } = require('./activity.service');
+
+function assertValidObjectId(id, label = 'المعرف') {
+  if (!id || typeof id !== 'string' || !mongoose.Types.ObjectId.isValid(id)) {
+    throw { statusCode: 400, message: `${label} غير صالح.`, code: 'INVALID_ID' };
+  }
+}
+
+function parseSafeAmount(raw, fallback = 0) {
+  if (raw === undefined || raw === '') return fallback;
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num < 0 || num > 1000000) {
+    throw { statusCode: 400, message: 'قيمة الاشتراك غير صالحة (يجب أن تكون رقماً بين 0 و 1,000,000).', code: 'INVALID_AMOUNT' };
+  }
+  return Math.round(num);
+}
+
+function parseSafeDuration(raw, fallback = 30) {
+  const num = Math.floor(Number(raw || fallback));
+  if (!Number.isFinite(num) || num < 1 || num > 3650) {
+    throw { statusCode: 400, message: 'مدة الاشتراك غير صالحة (من 1 إلى 3650 يوم).', code: 'INVALID_DURATION' };
+  }
+  return num;
+}
 
 const MAX_AGENTS_PER_TEAM = 3;
 const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
@@ -243,16 +266,18 @@ async function createTeam({ name, notes = '' }, adminUser) {
 }
 
 async function updateTeam(teamId, { name, notes, isActive }) {
+  assertValidObjectId(teamId, 'معرف الفريق');
   const team = await SalesTeam.findById(teamId);
   if (!team) throw { statusCode: 404, message: 'الفريق غير موجود.', code: 'TEAM_NOT_FOUND' };
-  if (name !== undefined && String(name).trim()) team.name = String(name).trim();
-  if (notes !== undefined) team.notes = String(notes || '').trim();
+  if (name !== undefined && typeof name === 'string' && sanitizeText(name, 100)) team.name = sanitizeText(name, 100);
+  if (notes !== undefined && typeof notes === 'string') team.notes = sanitizeText(notes, 400);
   if (typeof isActive === 'boolean') team.isActive = isActive;
   await team.save();
   return team.toObject();
 }
 
 async function deleteTeam(teamId) {
+  assertValidObjectId(teamId, 'معرف الفريق');
   const team = await SalesTeam.findById(teamId);
   if (!team) throw { statusCode: 404, message: 'الفريق غير موجود.', code: 'TEAM_NOT_FOUND' };
   const activeMembers = (team.teamLeaderId ? 1 : 0) + (team.memberIds?.length || 0);
@@ -264,6 +289,7 @@ async function deleteTeam(teamId) {
 }
 
 async function createSalesMember(teamId, { fullName, email, phone, password, role }, adminUser) {
+  assertValidObjectId(teamId, 'معرف الفريق');
   const team = await SalesTeam.findById(teamId);
   if (!team) throw { statusCode: 404, message: 'الفريق غير موجود.', code: 'TEAM_NOT_FOUND' };
 
@@ -360,6 +386,7 @@ async function createSalesMember(teamId, { fullName, email, phone, password, rol
 }
 
 async function updateSalesMember(memberId, { fullName, phone, email, accountStatus, resetPassword }) {
+  assertValidObjectId(memberId, 'معرف العضو');
   const user = await User.findById(memberId).select('+tokenVersion');
   if (!user || !['sales_leader', 'sales_agent'].includes(user.role)) {
     throw { statusCode: 404, message: 'حساب المبيعات غير موجود.', code: 'MEMBER_NOT_FOUND' };
@@ -423,6 +450,8 @@ async function updateSalesMember(memberId, { fullName, phone, email, accountStat
 }
 
 async function removeSalesMemberFromTeam(teamId, memberId) {
+  assertValidObjectId(teamId, 'معرف الفريق');
+  assertValidObjectId(memberId, 'معرف العضو');
   const team = await SalesTeam.findById(teamId);
   if (!team) throw { statusCode: 404, message: 'الفريق غير موجود.', code: 'TEAM_NOT_FOUND' };
 
@@ -544,27 +573,30 @@ async function provisionCompanyAccount({
   actingUser,
   isFreeException = false
 }) {
-  const cleanName = String(companyName || contactPerson || '').trim();
+  const cleanName = typeof companyName === 'string' ? sanitizeText(companyName, 140) : (typeof contactPerson === 'string' ? sanitizeText(contactPerson, 120) : '');
   if (!cleanName) throw { statusCode: 400, message: 'اسم الشركة أو مسؤول الموارد البشرية مطلوب.', code: 'NAME_REQUIRED' };
 
-  const rawPhone = String(phone || '').trim();
+  const rawPhone = typeof phone === 'string' ? sanitizeText(phone, 25) : '';
   const norm = normalizeEgyptianPhone(rawPhone);
   if (!norm.isValid) {
     throw { statusCode: 400, message: 'يرجى إدخال رقم هاتف مصري صحيح (11 رقم).', code: 'INVALID_PHONE' };
   }
 
-  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanEmail = typeof email === 'string' ? sanitizeText(email, 160).toLowerCase() : '';
   if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
     throw { statusCode: 400, message: 'البريد الإلكتروني مطلوب وصحيح لأن الشركة ستستخدمه لتسجيل الدخول.', code: 'EMAIL_REQUIRED' };
   }
+  const cleanContact = typeof contactPerson === 'string' && sanitizeText(contactPerson, 120) ? sanitizeText(contactPerson, 120) : cleanName;
+  const cleanGov = typeof governorate === 'string' && sanitizeText(governorate, 80) ? sanitizeText(governorate, 80) : 'الشرقية';
+  const cleanArea = typeof area === 'string' && sanitizeText(area, 100) ? sanitizeText(area, 100) : 'العاشر من رمضان';
   const tempPassword = `Temp@${crypto.randomInt(1000, 9999)}`;
   const passwordHash = await bcrypt.hash(tempPassword, 10);
 
   const planDefaults = await getPlanMonthlyDefaults(planName);
-  const days = Math.max(1, Number(durationDays) || 30);
+  const days = parseSafeDuration(durationDays, 30);
 
   const user = await User.create({
-    fullName: String(contactPerson || cleanName).trim(),
+    fullName: cleanContact,
     email: cleanEmail,
     phone: norm.local,
     phoneNormalized: norm.normalized,
@@ -578,7 +610,7 @@ async function provisionCompanyAccount({
   const company = await Company.create({
     userId: user._id,
     companyName: cleanName,
-    contactPerson: String(contactPerson || cleanName).trim(),
+    contactPerson: cleanContact,
     email: cleanEmail,
     phone: norm.local,
     phoneNormalized: norm.normalized,
@@ -589,8 +621,8 @@ async function provisionCompanyAccount({
     approvedBy: actingUser._id,
     accountStatus: 'active',
     mustChangePassword: true,
-    governorate: String(governorate || 'الشرقية').trim(),
-    area: String(area || 'العاشر من رمضان').trim(),
+    governorate: cleanGov,
+    area: cleanArea,
     subscriptionPlan: planName,
     subscriptionStatus: 'active',
     subscriptionStartDate: new Date(),
@@ -619,11 +651,9 @@ async function createPaidAccountBySales(actingUser, payload) {
   if (!teamId) throw { statusCode: 400, message: 'المستخدم غير مرتبط بفريق مبيعات.', code: 'NO_TEAM' };
 
   const planName = ['Basic', 'Gold', 'Platinum'].includes(payload.planName) ? payload.planName : 'Basic';
-  const durationDays = Math.max(1, Number(payload.durationDays) || 30);
+  const durationDays = parseSafeDuration(payload.durationDays, 30);
   const planDefaults = await getPlanMonthlyDefaults(planName);
-  const amountEgp = payload.amountEgp !== undefined && payload.amountEgp !== ''
-    ? Math.max(0, Number(payload.amountEgp))
-    : planDefaults.basePrice;
+  const amountEgp = parseSafeAmount(payload.amountEgp, planDefaults.basePrice);
 
   if (amountEgp <= 0) {
     throw {
@@ -633,12 +663,21 @@ async function createPaidAccountBySales(actingUser, payload) {
     };
   }
 
+  const allowedPayMethods = ['cash', 'instapay', 'vodafone_cash', 'bank_transfer', 'online'];
+  const paymentMethod = allowedPayMethods.includes(payload.paymentMethod) ? payload.paymentMethod : 'cash';
+
   const { company, tempPassword, loginEmail } = await provisionCompanyAccount({
-    ...payload,
+    companyName: typeof payload.companyName === 'string' ? sanitizeText(payload.companyName, 140) : '',
+    contactPerson: typeof payload.contactPerson === 'string' ? sanitizeText(payload.contactPerson, 120) : '',
+    email: typeof payload.email === 'string' ? sanitizeText(payload.email, 160).toLowerCase() : '',
+    phone: typeof payload.phone === 'string' ? sanitizeText(payload.phone, 25) : '',
+    accountType: payload.accountType === 'individual_hr' ? 'individual_hr' : 'company',
+    governorate: typeof payload.governorate === 'string' ? sanitizeText(payload.governorate, 80) : 'الشرقية',
+    area: typeof payload.area === 'string' ? sanitizeText(payload.area, 100) : 'العاشر من رمضان',
     planName,
     durationDays,
     priceEgp: amountEgp,
-    paymentMethod: payload.paymentMethod || 'cash',
+    paymentMethod,
     salesUser: targetUser,
     actingUser,
     isFreeException: false
@@ -688,6 +727,7 @@ async function createPaidAccountBySales(actingUser, payload) {
  * Paid subscription renewal by Sales Agent / Team Leader
  */
 async function renewPaidSubscriptionBySales(actingUser, companyId, payload) {
+  assertValidObjectId(companyId, 'معرف الشركة');
   const company = await Company.findById(companyId);
   if (!company || company.isDeleted) {
     throw { statusCode: 404, message: 'الحساب غير موجود.', code: 'COMPANY_NOT_FOUND' };
@@ -698,11 +738,9 @@ async function renewPaidSubscriptionBySales(actingUser, companyId, payload) {
   if (!teamId) throw { statusCode: 400, message: 'المستخدم غير مرتبط بفريق مبيعات.', code: 'NO_TEAM' };
 
   const planName = ['Basic', 'Gold', 'Platinum'].includes(payload.planName) ? payload.planName : (company.subscriptionPlan || 'Basic');
-  const durationDays = Math.max(1, Number(payload.durationDays) || 30);
+  const durationDays = parseSafeDuration(payload.durationDays, 30);
   const planDefaults = await getPlanMonthlyDefaults(planName);
-  const amountEgp = payload.amountEgp !== undefined && payload.amountEgp !== ''
-    ? Math.max(0, Number(payload.amountEgp))
-    : planDefaults.basePrice;
+  const amountEgp = parseSafeAmount(payload.amountEgp, planDefaults.basePrice);
 
   if (amountEgp <= 0) {
     throw {
@@ -711,6 +749,9 @@ async function renewPaidSubscriptionBySales(actingUser, companyId, payload) {
       code: 'USE_FREE_EXCEPTION'
     };
   }
+
+  const allowedPayMethods = ['cash', 'instapay', 'vodafone_cash', 'bank_transfer', 'online'];
+  const paymentMethod = allowedPayMethods.includes(payload.paymentMethod) ? payload.paymentMethod : 'cash';
 
   const now = new Date();
   const baseEnd = company.subscriptionEndDate && new Date(company.subscriptionEndDate) > now
@@ -723,7 +764,7 @@ async function renewPaidSubscriptionBySales(actingUser, companyId, payload) {
   company.subscriptionEndDate = new Date(baseEnd.getTime() + durationDays * 86400000);
   company.subscriptionPriceEgp = amountEgp;
   company.monthlyPriceEgp = amountEgp;
-  company.paymentMethod = payload.paymentMethod || 'cash';
+  company.paymentMethod = paymentMethod;
   company.searchLimit = Math.max(company.searchLimit || 0, planDefaults.searchLimit);
   company.exportLimit = Math.max(company.exportLimit || 0, planDefaults.exportLimit);
   company.searchesUsed = 0;
@@ -772,6 +813,8 @@ async function assignAccountToMember(actingUser, companyId, targetMemberId) {
   if (actingUser.role !== 'admin') {
     throw { statusCode: 403, message: 'فقط المدير العام يمكنه إرسال أو إسناد بيانات الشركات لأعضاء المبيعات.', code: 'ADMIN_ONLY' };
   }
+  assertValidObjectId(companyId, 'معرف الشركة');
+  assertValidObjectId(targetMemberId, 'معرف عضو المبيعات');
   const company = await Company.findById(companyId);
   if (!company || company.isDeleted) {
     throw { statusCode: 404, message: 'الحساب غير موجود.', code: 'COMPANY_NOT_FOUND' };
@@ -823,7 +866,7 @@ async function submitFreeExceptionRequest(actingUser, payload) {
   const team = await SalesTeam.findById(teamId).lean();
   if (!team) throw { statusCode: 404, message: 'فريق المبيعات غير موجود.', code: 'TEAM_NOT_FOUND' };
 
-  const reason = String(payload.reason || '').trim();
+  const reason = typeof payload.reason === 'string' ? sanitizeText(payload.reason, 400) : '';
   if (reason.length < 5) {
     throw { statusCode: 400, message: 'يجب كتابة سبب واضح لمنح الاشتراك المجاني (5 أحرف على الأقل).', code: 'REASON_REQUIRED' };
   }
@@ -865,27 +908,29 @@ async function submitFreeExceptionRequest(actingUser, payload) {
       };
     }
   } else {
-    const cleanPhone = String(payload.phone || '').trim();
+    const cleanPhone = typeof payload.phone === 'string' ? sanitizeText(payload.phone, 25) : '';
     const norm = normalizeEgyptianPhone(cleanPhone);
     if (!norm.isValid) {
       throw { statusCode: 400, message: 'يرجى إدخال رقم هاتف مصري صحيح (11 رقم).', code: 'INVALID_PHONE' };
     }
-    const cleanName = String(payload.companyName || payload.contactPerson || '').trim();
+    const cleanName = typeof payload.companyName === 'string' && sanitizeText(payload.companyName, 140)
+      ? sanitizeText(payload.companyName, 140)
+      : (typeof payload.contactPerson === 'string' ? sanitizeText(payload.contactPerson, 120) : '');
     if (!cleanName) {
       throw { statusCode: 400, message: 'اسم الشركة أو مسؤول الموارد البشرية مطلوب.', code: 'NAME_REQUIRED' };
     }
-    const cleanEmail = String(payload.email || '').trim().toLowerCase();
+    const cleanEmail = typeof payload.email === 'string' ? sanitizeText(payload.email, 160).toLowerCase() : '';
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       throw { statusCode: 400, message: 'البريد الإلكتروني مطلوب وصحيح لأن الشركة ستستخدمه لتسجيل الدخول.', code: 'EMAIL_REQUIRED' };
     }
     newCompanyPayload = {
       companyName: cleanName,
-      contactPerson: String(payload.contactPerson || cleanName).trim(),
+      contactPerson: typeof payload.contactPerson === 'string' && sanitizeText(payload.contactPerson, 120) ? sanitizeText(payload.contactPerson, 120) : cleanName,
       email: cleanEmail,
       phone: norm.local,
       accountType: payload.accountType === 'individual_hr' ? 'individual_hr' : 'company',
-      governorate: String(payload.governorate || 'الشرقية').trim(),
-      area: String(payload.area || 'العاشر من رمضان').trim()
+      governorate: typeof payload.governorate === 'string' && sanitizeText(payload.governorate, 80) ? sanitizeText(payload.governorate, 80) : 'الشرقية',
+      area: typeof payload.area === 'string' && sanitizeText(payload.area, 100) ? sanitizeText(payload.area, 100) : 'العاشر من رمضان'
     };
   }
 
@@ -910,6 +955,7 @@ async function submitFreeExceptionRequest(actingUser, payload) {
 }
 
 async function reviewFreeExceptionRequest(actingUser, requestId, { action, reviewNotes = '' }) {
+  assertValidObjectId(requestId, 'معرف الطلب');
   if (!['approve', 'reject'].includes(action)) {
     throw { statusCode: 400, message: 'إجراء غير صالح (approve أو reject).', code: 'INVALID_ACTION' };
   }
@@ -1401,10 +1447,10 @@ async function createSalesLead(adminUser, payload) {
     throw { statusCode: 400, message: 'هذا العضو غير مرتبط بفريق مبيعات حالياً.', code: 'NO_TEAM' };
   }
 
-  const companyName = String(payload.companyName || '').trim();
+  const companyName = typeof payload.companyName === 'string' ? sanitizeText(payload.companyName, 140) : '';
   if (!companyName) throw { statusCode: 400, message: 'اسم الشركة مطلوب.', code: 'NAME_REQUIRED' };
 
-  const rawPhone = String(payload.phone || '').trim();
+  const rawPhone = typeof payload.phone === 'string' ? sanitizeText(payload.phone, 25) : '';
   const norm = normalizeEgyptianPhone(rawPhone);
   if (!norm.isValid) throw { statusCode: 400, message: 'يرجى إدخال رقم هاتف مصري صحيح (11 رقم).', code: 'INVALID_PHONE' };
 
@@ -1412,14 +1458,14 @@ async function createSalesLead(adminUser, payload) {
 
   const lead = await SalesLead.create({
     companyName,
-    contactPerson: String(payload.contactPerson || companyName).trim(),
+    contactPerson: typeof payload.contactPerson === 'string' && sanitizeText(payload.contactPerson, 120) ? sanitizeText(payload.contactPerson, 120) : companyName,
     phone: norm.local,
     phoneNormalized: norm.normalized,
-    email: String(payload.email || '').trim().toLowerCase(),
-    governorate: String(payload.governorate || 'الشرقية').trim(),
-    area: String(payload.area || 'العاشر من رمضان').trim(),
+    email: typeof payload.email === 'string' ? sanitizeText(payload.email, 160).toLowerCase() : '',
+    governorate: typeof payload.governorate === 'string' && sanitizeText(payload.governorate, 80) ? sanitizeText(payload.governorate, 80) : 'الشرقية',
+    area: typeof payload.area === 'string' && sanitizeText(payload.area, 100) ? sanitizeText(payload.area, 100) : 'العاشر من رمضان',
     suggestedPlan,
-    notes: String(payload.notes || '').trim(),
+    notes: typeof payload.notes === 'string' ? sanitizeText(payload.notes, 400) : '',
     assignedToUserId: targetUser._id,
     teamId: targetUser.salesTeamId,
     sentByAdminId: adminUser._id,
@@ -1455,6 +1501,7 @@ async function listSalesLeads(actingUser, { status = '', teamId = '', assignedTo
 }
 
 async function cancelSalesLead(adminUser, leadId) {
+  assertValidObjectId(leadId, 'معرف البيانات');
   const lead = await SalesLead.findById(leadId);
   if (!lead) throw { statusCode: 404, message: 'البيانات غير موجودة.', code: 'LEAD_NOT_FOUND' };
   if (lead.status === 'converted') {
@@ -1472,14 +1519,14 @@ async function cancelSalesLead(adminUser, leadId) {
 const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
 
 async function createDummyTrialAccount(actingUser, payload = {}) {
-  const rawPhone = String(payload.phone || '').trim();
+  const rawPhone = typeof payload.phone === 'string' ? sanitizeText(payload.phone, 25) : '';
   const norm = normalizeEgyptianPhone(rawPhone);
   if (!norm.isValid) {
     throw { statusCode: 400, message: 'يرجى إدخال رقم هاتف مصري صحيح (11 رقم) للعميل.', code: 'INVALID_PHONE' };
   }
 
-  const companyName = String(payload.companyName || '').trim() || `تجربة عميل (${norm.local})`;
-  const notes = String(payload.notes || '').trim();
+  const companyName = (typeof payload.companyName === 'string' ? sanitizeText(payload.companyName, 140) : '') || `تجربة عميل (${norm.local})`;
+  const notes = typeof payload.notes === 'string' ? sanitizeText(payload.notes, 300) : '';
   const yearCutoff = new Date(Date.now() - ONE_YEAR_MS);
 
   const priorTrials = await Company.find({

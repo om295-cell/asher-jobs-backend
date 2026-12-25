@@ -80,14 +80,30 @@ async function getDashboardStats(req, res, next) {
 
 async function suggestJob(req, res, next) {
   try {
-    const company = await companyService.getMyCompanyProfile(req.user._id);
-    const suggestion = await companyService.suggestJobTitle(company._id, req.body, req);
+    const company = await resolveCompanyFromReq(req);
+    if (!company) {
+      return errorResponse(res, 'Company profile not found.', 404, 'COMPANY_NOT_FOUND');
+    }
+    const suggestion = await companyService.suggestJobTitle(company, req.body || {}, req);
     return successResponse(
       res,
       suggestion,
-      'Job title recommendation submitted to Asher Jobs admin team for review.',
+      'تم إرسال اقتراحك بنجاح وبأولوية قصوى للمشتركين.',
       201
     );
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getMyJobSuggestions(req, res, next) {
+  try {
+    const company = await resolveCompanyFromReq(req);
+    if (!company) {
+      return successResponse(res, [], 'No company profile');
+    }
+    const items = await companyService.listMyJobSuggestions(company._id);
+    return successResponse(res, items, 'Company job suggestions retrieved');
   } catch (err) {
     next(err);
   }
@@ -306,6 +322,7 @@ module.exports = {
   updateMyCompany,
   getDashboardStats,
   suggestJob,
+  getMyJobSuggestions,
   getEntitlements,
   getCart,
   addOrUpdateCart,
