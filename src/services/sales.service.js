@@ -288,12 +288,19 @@ async function createSalesMember(teamId, { fullName, email, phone, password, rol
     if (!norm.isValid) throw { statusCode: 400, message: 'رقم الهاتف غير صحيح (11 رقم مصري).', code: 'INVALID_PHONE' };
     localPhone = norm.local;
     normalizedPhone = norm.normalized;
-    const dupPhone = await User.findOne({ phoneNormalized: normalizedPhone, role: { $in: ['sales_leader', 'sales_agent'] } }).lean();
+    const dupPhone = await User.findOne({
+      phoneNormalized: normalizedPhone,
+      role: { $in: ['sales_leader', 'sales_agent'] },
+      accountStatus: { $ne: 'deactivated' }
+    }).lean();
     if (dupPhone) throw { statusCode: 409, message: 'رقم الهاتف مستخدم بالفعل لحساب مبيعات آخر.', code: 'DUPLICATE_PHONE' };
   }
 
   if (cleanEmail) {
-    const dupEmail = await User.findOne({ email: cleanEmail }).lean();
+    const dupEmail = await User.findOne({
+      email: cleanEmail,
+      accountStatus: { $ne: 'deactivated' }
+    }).lean();
     if (dupEmail) throw { statusCode: 409, message: 'البريد الإلكتروني مستخدم بالفعل.', code: 'DUPLICATE_EMAIL' };
   }
 
@@ -356,7 +363,11 @@ async function updateSalesMember(memberId, { fullName, phone, email, accountStat
   if (email !== undefined) {
     const cleanEmail = String(email || '').trim().toLowerCase();
     if (cleanEmail && cleanEmail !== user.email) {
-      const dup = await User.findOne({ _id: { $ne: user._id }, email: cleanEmail }).lean();
+      const dup = await User.findOne({
+        _id: { $ne: user._id },
+        email: cleanEmail,
+        accountStatus: { $ne: 'deactivated' }
+      }).lean();
       if (dup) throw { statusCode: 409, message: 'البريد الإلكتروني مستخدم بالفعل.', code: 'DUPLICATE_EMAIL' };
       user.email = cleanEmail;
     }
@@ -364,6 +375,13 @@ async function updateSalesMember(memberId, { fullName, phone, email, accountStat
   if (phone !== undefined && String(phone).trim()) {
     const norm = normalizeEgyptianPhone(String(phone).trim());
     if (!norm.isValid) throw { statusCode: 400, message: 'رقم الهاتف غير صالح.', code: 'INVALID_PHONE' };
+    const dupPhone = await User.findOne({
+      _id: { $ne: user._id },
+      phoneNormalized: norm.normalized,
+      role: { $in: ['sales_leader', 'sales_agent'] },
+      accountStatus: { $ne: 'deactivated' }
+    }).lean();
+    if (dupPhone) throw { statusCode: 409, message: 'رقم الهاتف مستخدم بالفعل لحساب مبيعات آخر.', code: 'DUPLICATE_PHONE' };
     user.phone = norm.local;
     user.phoneNormalized = norm.normalized;
   }

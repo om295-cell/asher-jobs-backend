@@ -478,13 +478,19 @@ async function login(credential, password, req) {
   let user = null;
 
   if (trimmed.includes('@')) {
-    user = await User.findOne({ email: trimmed.toLowerCase() }).select('+passwordHash +tokenVersion');
+    const emailQuery = { email: trimmed.toLowerCase() };
+    user = await User.findOne({ ...emailQuery, accountStatus: { $ne: 'deactivated' } }).select('+passwordHash +tokenVersion');
+    if (!user) {
+      user = await User.findOne(emailQuery).select('+passwordHash +tokenVersion');
+    }
   } else {
     const phoneCheck = normalizeEgyptianPhone(trimmed);
     const normalized = phoneCheck.isValid ? phoneCheck.normalized : trimmed;
-    user = await User.findOne({
-      $or: [{ phoneNormalized: normalized }, { phone: trimmed }]
-    }).select('+passwordHash +tokenVersion');
+    const phoneQuery = { $or: [{ phoneNormalized: normalized }, { phone: trimmed }] };
+    user = await User.findOne({ ...phoneQuery, accountStatus: { $ne: 'deactivated' } }).select('+passwordHash +tokenVersion');
+    if (!user) {
+      user = await User.findOne(phoneQuery).select('+passwordHash +tokenVersion');
+    }
   }
 
   if (!user) {
