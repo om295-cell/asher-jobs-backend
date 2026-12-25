@@ -26,10 +26,40 @@ function requireActiveSubscription(options = {}) {
     if (company.subscriptionEndDate && new Date(company.subscriptionEndDate) < new Date()) {
       return errorResponse(
         res,
-        'Your company subscription has expired. Please contact Asher Jobs to renew.',
+        company.isDummyTrial
+          ? 'انتهت صلاحية الحساب التجريبي (مدته ساعتان فقط). يرجى التواصل للاشتراك.'
+          : 'Your company subscription has expired. Please contact Asher Jobs to renew.',
         403,
-        'SUBSCRIPTION_EXPIRED'
+        company.isDummyTrial ? 'DUMMY_TRIAL_EXPIRED' : 'SUBSCRIPTION_EXPIRED'
       );
+    }
+
+    // Strict 1-use enforcement for 2-hour dummy trial accounts
+    if (company.isDummyTrial) {
+      if (company.dummyTrialExpiresAt && new Date(company.dummyTrialExpiresAt) < new Date()) {
+        return errorResponse(
+          res,
+          'انتهت صلاحية الحساب التجريبي (مدته ساعتان فقط). يرجى التواصل للاشتراك.',
+          403,
+          'DUMMY_TRIAL_EXPIRED'
+        );
+      }
+      if (options.checkSearchLimit && (company.dummyTrialUsed || (company.searchesUsed || 0) >= 1)) {
+        return errorResponse(
+          res,
+          'تم استخدام الحساب التجريبي مرة واحدة بالفعل (مسموح باستخدام واحد فقط خلال ساعتين).',
+          403,
+          'DUMMY_TRIAL_USED'
+        );
+      }
+      if (options.checkExportLimit && (company.exportsUsed || 0) >= 1) {
+        return errorResponse(
+          res,
+          'تم استخدام تنزيل الحساب التجريبي مرة واحدة بالفعل.',
+          403,
+          'DUMMY_TRIAL_USED'
+        );
+      }
     }
 
     // Check export limit if checking export

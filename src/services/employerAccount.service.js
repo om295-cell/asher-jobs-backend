@@ -8,6 +8,7 @@ const DailyQuotaUsage = require('../models/DailyQuotaUsage');
 const CandidateInteraction = require('../models/CandidateInteraction');
 const { logActivity } = require('./activity.service');
 const { getPlanLimits, getCairoDateString } = require('./entitlement.service');
+const { resolveEffectivePlanPrice } = require('../utils/planPricing');
 const { escapeRegex } = require('../middleware/sanitize.middleware');
 
 /**
@@ -93,11 +94,11 @@ async function createEmployerAccount(data, adminUser, req = null) {
     finalVerifiedByCompanyId = verifyingCompany._id;
   }
 
-  // Fetch plan pricing default if not provided
+  // Fetch plan pricing from the single Subscription source of truth if not provided
   let planPrice = Number(subscriptionPriceEgp);
-  if (isNaN(planPrice) || planPrice < 0) {
+  if (isNaN(planPrice) || planPrice < 0 || subscriptionPriceEgp === undefined || subscriptionPriceEgp === '') {
     const planObj = await Subscription.findOne({ planName: subscriptionPlan, isActive: true }).lean();
-    planPrice = planObj?.priceEgp ?? (subscriptionPlan === 'Platinum' ? 2000 : subscriptionPlan === 'Gold' ? 1000 : 500);
+    planPrice = planObj ? resolveEffectivePlanPrice(planObj, 1).effectiveMonthlyPrice : 0;
   }
 
   const DEFAULT_TEMP_PASSWORD = 'Temp@1234';
@@ -432,7 +433,7 @@ async function listEmployerAccounts(queryParams = {}) {
     sortOrder = 'desc'
   } = queryParams;
 
-  const filter = { isDeleted: { $ne: true } };
+  const filter = { isDeleted: { $ne: true }, isDummyTrial: { $ne: true } };
 
   if (accountType) filter.accountType = accountType;
   if (verificationMethod) filter.verificationMethod = verificationMethod;

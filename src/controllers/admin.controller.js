@@ -707,8 +707,9 @@ async function updateSubscriptionPlan(req, res, next) {
     }
 
     if (priceEgp !== undefined) {
-      plan.priceEgp = Number(priceEgp);
-      plan.priceMonthlyEgp = Number(priceEgp);
+      const normalizedPrice = Math.max(0, Number(priceEgp) || 0);
+      plan.priceEgp = normalizedPrice;
+      plan.priceMonthlyEgp = normalizedPrice;
     }
     if (dailySearchLimit !== undefined) plan.dailySearchLimit = Number(dailySearchLimit);
     if (dailyDownloadLimitPerTitle !== undefined) plan.dailyDownloadLimitPerTitle = Number(dailyDownloadLimitPerTitle);
@@ -716,12 +717,20 @@ async function updateSubscriptionPlan(req, res, next) {
     if (cartEnabled !== undefined) plan.cartEnabled = Boolean(cartEnabled);
     if (platinumBrowseEnabled !== undefined) plan.platinumBrowseEnabled = Boolean(platinumBrowseEnabled);
     if (displayNameAr) plan.displayNameAr = displayNameAr;
-    if (discountPct !== undefined) plan.discountPct = Math.min(100, Math.max(0, Number(discountPct)));
-    if (discountLabel !== undefined) plan.discountLabel = discountLabel;
-    if (discountStartsAt !== undefined) {
+    if (discountPct !== undefined) {
+      const pct = Math.min(100, Math.max(0, Number(discountPct) || 0));
+      plan.discountPct = pct;
+      if (pct === 0) {
+        plan.discountLabel = '';
+        plan.discountStartsAt = null;
+        plan.discountEndsAt = null;
+      }
+    }
+    if (discountLabel !== undefined && plan.discountPct > 0) plan.discountLabel = discountLabel;
+    if (discountStartsAt !== undefined && plan.discountPct > 0) {
       plan.discountStartsAt = discountStartsAt ? new Date(discountStartsAt) : null;
     }
-    if (discountEndsAt !== undefined) {
+    if (discountEndsAt !== undefined && plan.discountPct > 0) {
       plan.discountEndsAt = discountEndsAt ? new Date(discountEndsAt) : null;
     }
 

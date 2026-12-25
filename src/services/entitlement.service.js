@@ -121,8 +121,18 @@ async function validateCompanyAccess(companyId) {
   if (company.subscriptionEndDate && new Date(company.subscriptionEndDate) < new Date()) {
     throw {
       statusCode: 403,
-      message: 'Subscription has expired. Please contact administration to renew.',
-      code: 'SUBSCRIPTION_EXPIRED'
+      message: company.isDummyTrial
+        ? 'انتهت صلاحية الحساب التجريبي (مدته ساعتان فقط). يرجى التواصل للاشتراك.'
+        : 'Subscription has expired. Please contact administration to renew.',
+      code: company.isDummyTrial ? 'DUMMY_TRIAL_EXPIRED' : 'SUBSCRIPTION_EXPIRED'
+    };
+  }
+
+  if (company.isDummyTrial && company.dummyTrialExpiresAt && new Date(company.dummyTrialExpiresAt) < new Date()) {
+    throw {
+      statusCode: 403,
+      message: 'انتهت صلاحية الحساب التجريبي (مدته ساعتان فقط). يرجى التواصل للاشتراك.',
+      code: 'DUMMY_TRIAL_EXPIRED'
     };
   }
 
@@ -164,9 +174,25 @@ async function checkAndConsumeSearchQuota(companyId, req = null) {
     };
   }
 
-  // Increment total historical searches
-  company.searchesUsed = (company.searchesUsed || 0) + 1;
-  await company.save().catch(() => {});
+  // Dummy 2-hour trial: atomically enforce strict 1-search use
+  if (company.isDummyTrial) {
+    const claimed = await Company.findOneAndUpdate(
+      { _id: company._id, dummyTrialUsed: { $ne: true }, searchesUsed: { $lt: 1 } },
+      { $set: { dummyTrialUsed: true, dummyTrialUsedAt: new Date() }, $inc: { searchesUsed: 1 } },
+      { new: true }
+    );
+    if (!claimed) {
+      throw {
+        statusCode: 403,
+        code: 'DUMMY_TRIAL_USED',
+        message: 'تم استخدام الحساب التجريبي مرة واحدة بالفعل (مسموح باستخدام واحد فقط خلال ساعتين).'
+      };
+    }
+  } else {
+    // Increment total historical searches
+    company.searchesUsed = (company.searchesUsed || 0) + 1;
+    await company.save().catch(() => {});
+  }
 
   if (req) {
     await logActivity({
@@ -253,7 +279,10 @@ async function checkAndConsumeDownloadQuota(companyId, jobId, count = 1, req = n
           ]
         }
       },
-      { $inc: { exportsUsed: count } },
+      {
+        $inc: { exportsUsed: count },
+        ...(company.isDummyTrial ? { $set: { dummyTrialUsed: true, dummyTrialUsedAt: company.dummyTrialUsedAt || new Date() } } : {})
+      },
       { new: true }
     );
     if (!monthlyUsage) {

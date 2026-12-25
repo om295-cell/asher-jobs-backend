@@ -4,6 +4,7 @@ const PaymentOrder = require('../models/PaymentOrder');
 const AdminNotification = require('../models/AdminNotification');
 const paymobService = require('../services/paymob.service');
 const fawryService = require('../services/fawry.service');
+const { resolveEffectivePlanPrice } = require('../utils/planPricing');
 const { successResponse, errorResponse } = require('../utils/response');
 
 const INSTAPAY_PAYMENT_URL = process.env.INSTAPAY_PAYMENT_URL || 'https://ipn.eg/S/omar7sn2/instapay/2AOsa8';
@@ -23,44 +24,10 @@ async function calculatePlanSummary(planName, billingMonths = 1) {
   const plan = await Subscription.findOne({ planName, isActive: true }).lean();
   if (!plan) return null;
 
-  const months = Number(billingMonths);
-  const basePrice = plan.priceEgp || plan.priceMonthlyEgp;
-  const now = new Date();
-  const isDiscountActive = Boolean(
-    (Number(plan.discountPct) > 0) &&
-    (!plan.discountStartsAt || new Date(plan.discountStartsAt) <= now) &&
-    (!plan.discountEndsAt || new Date(plan.discountEndsAt) >= now)
-  );
-
-  const planDiscountPct = isDiscountActive ? Math.min(100, Math.max(0, Number(plan.discountPct) || 0)) : 0;
-  const priceAfterPlanDiscount = basePrice * (1 - planDiscountPct / 100);
-
-  let cycleDiscountPct = 0;
-  if (months === 3)  cycleDiscountPct = 5;
-  if (months === 6)  cycleDiscountPct = 10;
-  if (months === 9)  cycleDiscountPct = 15;
-  if (months === 12) cycleDiscountPct = 20;
-
-  const totalBeforeCycleDiscount = priceAfterPlanDiscount * months;
-  const cycleDiscountAmount = Math.round(totalBeforeCycleDiscount * cycleDiscountPct / 100);
-  const totalAmountEgp = Math.max(0, Math.round(totalBeforeCycleDiscount - cycleDiscountAmount));
-  const totalBeforeAnyDiscount = basePrice * months;
-  const totalDiscountAmount = Math.max(0, totalBeforeAnyDiscount - totalAmountEgp);
-  const effectiveDiscountPct = totalBeforeAnyDiscount > 0 ? Math.round((totalDiscountAmount / totalBeforeAnyDiscount) * 100) : 0;
-
+  const summary = resolveEffectivePlanPrice(plan, billingMonths);
   return {
     plan,
-    summary: {
-      planName,
-      billingMonths: months,
-      basePricePerMonth: basePrice,
-      planDiscountPct,
-      planDiscountLabel: plan.discountLabel || '',
-      cycleDiscountPct,
-      discountPct: effectiveDiscountPct,
-      discountAmount: totalDiscountAmount,
-      totalAmountEgp
-    }
+    summary
   };
 }
 
@@ -202,8 +169,14 @@ async function listPlans(req, res) {
     // NEVER fake or default to Gold if nobody actually chose it
     const enrichedPlans = plans.map(p => {
       const isTop = Boolean(topPlanName && maxScore > 0 && p.planName === topPlanName);
+      const pricing1m = resolveEffectivePlanPrice(p, 1);
       return {
         ...p,
+        priceEgp: pricing1m.basePricePerMonth,
+        priceMonthlyEgp: pricing1m.basePricePerMonth,
+        effectiveMonthlyPrice: pricing1m.effectiveMonthlyPrice,
+        isDiscountActive: pricing1m.isDiscountActive,
+        effectiveDiscountPct: pricing1m.planDiscountPct,
         isMostChosen: isTop,
         choiceScore: planStats[p.planName] || 0
       };
@@ -241,34 +214,14 @@ async function initiatePayment(req, res) {
       return errorResponse(res, 'الباقة غير متاحة حالياً', 404);
     }
 
-    const months = Number(billingMonths);
-    const basePrice = plan.priceEgp || plan.priceMonthlyEgp;
-
-    const now = new Date();
-    const isDiscountActive = Boolean(
-      (Number(plan.discountPct) > 0) &&
-      (!plan.discountStartsAt || new Date(plan.discountStartsAt) <= now) &&
-      (!plan.discountEndsAt || new Date(plan.discountEndsAt) >= now)
-    );
-
-    // Plan-level promo discount (configured by admin on the package)
-    const planDiscountPct = isDiscountActive ? Math.min(100, Math.max(0, Number(plan.discountPct) || 0)) : 0;
-    const priceAfterPlanDiscount = basePrice * (1 - planDiscountPct / 100);
-
-    // Billing cycle duration loyalty discount
-    let cycleDiscountPct = 0;
-    if (months === 3)  cycleDiscountPct = 5;
-    if (months === 6)  cycleDiscountPct = 10;
-    if (months === 9)  cycleDiscountPct = 15;
-    if (months === 12) cycleDiscountPct = 20;
-
-    const totalBeforeCycleDiscount = priceAfterPlanDiscount * months;
-    const cycleDiscountAmount = Math.round(totalBeforeCycleDiscount * cycleDiscountPct / 100);
-    const totalAmountEgp = Math.max(0, Math.round(totalBeforeCycleDiscount - cycleDiscountAmount));
-
-    const totalBeforeAnyDiscount = basePrice * months;
-    const totalDiscountAmount = Math.max(0, totalBeforeAnyDiscount - totalAmountEgp);
-    const effectiveDiscountPct = totalBeforeAnyDiscount > 0 ? Math.round((totalDiscountAmount / totalBeforeAnyDiscount) * 100) : 0;
+    const pricing = resolveEffectivePlanPrice(plan, billingMonths);
+    const months = pricing.billingMonths;
+    const basePrice = pricing.basePricePerMonth;
+    const planDiscountPct = pricing.planDiscountPct;
+    const cycleDiscountPct = pricing.cycleDiscountPct;
+    const totalAmountEgp = pricing.totalAmountEgp;
+    const totalDiscountAmount = pricing.discountAmount;
+    const effectiveDiscountPct = pricing.discountPct;
 
     const activeGateway = (process.env.PAYMENT_GATEWAY || 'instapay').trim().toLowerCase();
 

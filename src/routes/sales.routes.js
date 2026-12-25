@@ -21,6 +21,11 @@ router.get('/leads', authorize('admin', 'sales_leader', 'sales_agent'), controll
 router.post('/leads', authorize('admin'), controller.createLead);
 router.patch('/leads/:leadId/cancel', authorize('admin'), controller.cancelLead);
 
+// Dummy 2-hour 1-use trial accounts (1/year/phone; TL exception only if unused; notifies TL & Super Admin)
+router.get('/dummy-trials', authorize('admin', 'sales_leader', 'sales_agent'), controller.listDummyTrials);
+router.post('/dummy-trials', authorize('admin', 'sales_leader', 'sales_agent'), controller.createDummyTrial);
+router.post('/dummy-trials/mark-seen', authorize('sales_leader'), controller.markDummyTrialsSeen);
+
 // Free 1-month exception requests
 router.get('/free-requests', authorize('admin', 'sales_leader', 'sales_agent'), controller.listFreeRequests);
 router.post('/free-requests', authorize('sales_leader', 'sales_agent'), controller.createFreeRequest);

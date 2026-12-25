@@ -436,9 +436,10 @@ async function registerCompany(data, req) {
     contactPerson: contactPerson || '',
     contactPersonPhone: contactPersonPhone || '',
     verificationStatus: 'Pending', // pending review
-    subscriptionStatus: 'active',
+    subscriptionStatus: 'inactive',
     subscriptionPlan: 'Basic',
-    monthlyPriceEgp: 50
+    subscriptionPriceEgp: 0,
+    monthlyPriceEgp: 0
   });
 
   const token = generateToken(user);

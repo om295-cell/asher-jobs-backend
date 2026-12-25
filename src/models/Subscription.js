@@ -18,11 +18,11 @@ const subscriptionSchema = new mongoose.Schema(
     priceMonthlyEgp: {
       type: Number,
       required: true,
-      default: 50
+      default: 500
     },
     priceEgp: {
       type: Number,
-      default: 50
+      default: 500
     },
     billingCycleDays: {
       type: Number,

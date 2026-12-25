@@ -1005,7 +1005,11 @@ async function updateCompanySubscription(companyId, subData, adminUser, req) {
 
   if (subscriptionPlan) company.subscriptionPlan = subscriptionPlan;
   if (subscriptionStatus) company.subscriptionStatus = subscriptionStatus;
-  if (monthlyPriceEgp !== undefined) company.monthlyPriceEgp = Number(monthlyPriceEgp);
+  if (monthlyPriceEgp !== undefined) {
+    const normalizedPrice = Math.max(0, Number(monthlyPriceEgp) || 0);
+    company.monthlyPriceEgp = normalizedPrice;
+    company.subscriptionPriceEgp = normalizedPrice;
+  }
   if (searchLimit !== undefined) company.searchLimit = Number(searchLimit);
   if (exportLimit !== undefined) company.exportLimit = Number(exportLimit);
   if (viewLimit !== undefined) company.viewLimit = Number(viewLimit);

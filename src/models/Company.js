@@ -140,6 +140,52 @@ const companySchema = new mongoose.Schema(
       type: [Date],
       default: []
     },
+    // Dummy 2-hour / 1-use trial account tracking (1 per phone per year; TL exception only if unused)
+    isDummyTrial: {
+      type: Boolean,
+      default: false,
+      index: true
+    },
+    dummyTrialPhoneNormalized: {
+      type: String,
+      default: '',
+      index: true
+    },
+    dummyTrialExpiresAt: {
+      type: Date,
+      default: null
+    },
+    dummyTrialUsed: {
+      type: Boolean,
+      default: false
+    },
+    dummyTrialUsedAt: {
+      type: Date,
+      default: null
+    },
+    dummyTrialCreatedBySalesUserId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null
+    },
+    dummyTrialTeamId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'SalesTeam',
+      default: null,
+      index: true
+    },
+    dummyTrialIsException: {
+      type: Boolean,
+      default: false
+    },
+    dummyTrialLeaderSeenAt: {
+      type: Date,
+      default: null
+    },
+    dummyTrialNotes: {
+      type: String,
+      default: ''
+    },
     subscriptionStatus: {
       type: String,
       enum: ['active', 'inactive', 'expired'],
@@ -177,7 +223,7 @@ const companySchema = new mongoose.Schema(
     },
     monthlyPriceEgp: {
       type: Number,
-      default: 50
+      default: 0
     },
     searchesUsed: {
       type: Number,

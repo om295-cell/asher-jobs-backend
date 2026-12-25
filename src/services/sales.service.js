@@ -9,7 +9,9 @@ const SalesSale = require('../models/SalesSale');
 const SalesLead = require('../models/SalesLead');
 const FreeSubscriptionRequest = require('../models/FreeSubscriptionRequest');
 const Subscription = require('../models/Subscription');
+const AdminNotification = require('../models/AdminNotification');
 const { normalizeEgyptianPhone } = require('../utils/phoneNormalizer');
+const { resolveEffectivePlanPrice } = require('../utils/planPricing');
 const { escapeRegex } = require('../middleware/sanitize.middleware');
 const { logActivity } = require('./activity.service');
 
@@ -200,11 +202,14 @@ async function updateSalesConfig(payload, adminUser) {
 // ============================================================================
 async function getPlanMonthlyDefaults(planName = 'Basic') {
   const sub = await Subscription.findOne({ planName }).lean();
-  const basePrice = sub?.priceEgp || sub?.priceMonthlyEgp || (planName === 'Platinum' ? 2000 : planName === 'Gold' ? 1000 : 500);
+  const pricing = resolveEffectivePlanPrice(sub, 1);
+  const basePrice = pricing ? pricing.effectiveMonthlyPrice : 0;
   const dailySearch = sub?.dailySearchLimit || (planName === 'Platinum' ? 30 : planName === 'Gold' ? 20 : 15);
   const dailyDownload = sub?.dailyDownloadLimitPerTitle || (planName === 'Platinum' ? 6 : planName === 'Gold' ? 4 : 3);
   return {
     basePrice,
+    fullPrice: pricing ? pricing.basePricePerMonth : 0,
+    isDiscountActive: Boolean(pricing?.isDiscountActive),
     searchLimit: Math.max(dailySearch * 30, planName === 'Platinum' ? 1000 : planName === 'Gold' ? 600 : 450),
     exportLimit: Math.max(dailyDownload * 30, planName === 'Platinum' ? 300 : planName === 'Gold' ? 150 : 90)
   };
@@ -463,6 +468,7 @@ async function checkCompanyByPhone(rawPhone) {
 
   const companies = await Company.find({
     isDeleted: { $ne: true },
+    isDummyTrial: { $ne: true },
     $or: orConditions
   })
     .populate('assignedToSalesUserId', 'fullName email phone role')
@@ -1441,6 +1447,217 @@ async function cancelSalesLead(adminUser, leadId) {
   return lead.toObject();
 }
 
+// ============================================================================
+// DUMMY TRIAL ACCOUNTS (1 use within 2 hours, 1 time/year per phone;
+// Team Leader can re-issue as exception for same phone ONLY if unused!)
+// ============================================================================
+const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+
+async function createDummyTrialAccount(actingUser, payload = {}) {
+  const rawPhone = String(payload.phone || '').trim();
+  const norm = normalizeEgyptianPhone(rawPhone);
+  if (!norm.isValid) {
+    throw { statusCode: 400, message: 'يرجى إدخال رقم هاتف مصري صحيح (11 رقم) للعميل.', code: 'INVALID_PHONE' };
+  }
+
+  const companyName = String(payload.companyName || '').trim() || `تجربة عميل (${norm.local})`;
+  const notes = String(payload.notes || '').trim();
+  const yearCutoff = new Date(Date.now() - ONE_YEAR_MS);
+
+  const priorTrials = await Company.find({
+    isDummyTrial: true,
+    dummyTrialPhoneNormalized: norm.normalized,
+    createdAt: { $gte: yearCutoff }
+  }).sort({ createdAt: -1 });
+
+  const anyUsed = priorTrials.some((t) => Boolean(t.dummyTrialUsed) || (t.searchesUsed || 0) >= 1 || (t.exportsUsed || 0) >= 1);
+  if (anyUsed) {
+    throw {
+      statusCode: 400,
+      message: 'هذا الرقم استخدم حساباً تجريبياً بالفعل خلال السنة الماضية ولا يمكن منحه مرة أخرى.',
+      code: 'DUMMY_TRIAL_ALREADY_USED_THIS_YEAR'
+    };
+  }
+
+  const isException = priorTrials.length > 0;
+  if (isException && actingUser.role === 'sales_agent') {
+    throw {
+      statusCode: 403,
+      message: 'تم إصدار حساب تجريبي لهذا الرقم مسبقاً خلال السنة (لم يُستخدم). يمكن لقائد الفريق فقط إضافته كاستثناء جديد لنفس الرقم.',
+      code: 'DUMMY_TRIAL_EXCEPTION_LEADER_ONLY'
+    };
+  }
+
+  // Expire & deactivate any previous unused dummy trials for this phone before issuing the TL exception
+  if (isException) {
+    const oldIds = priorTrials.map((t) => t._id);
+    const oldUserIds = priorTrials.map((t) => t.userId).filter(Boolean);
+    await Company.updateMany(
+      { _id: { $in: oldIds } },
+      { $set: { subscriptionStatus: 'expired', accountStatus: 'removed', isDeleted: true, deletedAt: new Date() } }
+    );
+    if (oldUserIds.length > 0) {
+      await User.updateMany(
+        { _id: { $in: oldUserIds } },
+        { $set: { accountStatus: 'deactivated' }, $inc: { tokenVersion: 1 } }
+      );
+    }
+  }
+
+  const suffix = crypto.randomBytes(3).toString('hex');
+  const loginEmail = `trial-${suffix}@asher-jobs.trial`;
+  const tempPassword = `Demo@${crypto.randomInt(1000, 9999)}`;
+  const passwordHash = await bcrypt.hash(tempPassword, 10);
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + TWO_HOURS_MS);
+
+  const user = await User.create({
+    fullName: companyName,
+    email: loginEmail,
+    phone: norm.local,
+    phoneNormalized: norm.normalized,
+    passwordHash,
+    role: 'company',
+    accountType: 'company',
+    accountStatus: 'active',
+    mustChangePassword: false
+  });
+
+  const company = await Company.create({
+    userId: user._id,
+    companyName,
+    contactPerson: companyName,
+    email: loginEmail,
+    phone: norm.local,
+    phoneNormalized: norm.normalized,
+    accountType: 'company',
+    verificationMethod: 'manual',
+    verificationStatus: 'Approved',
+    approvedAt: now,
+    approvedBy: actingUser._id,
+    accountStatus: 'active',
+    mustChangePassword: false,
+    subscriptionPlan: 'Basic',
+    subscriptionStatus: 'active',
+    subscriptionStartDate: now,
+    subscriptionEndDate: expiresAt,
+    subscriptionPriceEgp: 0,
+    monthlyPriceEgp: 0,
+    paymentMethod: 'free',
+    searchLimit: 1,
+    exportLimit: 1,
+    viewLimit: 1,
+    searchesUsed: 0,
+    exportsUsed: 0,
+    viewsUsed: 0,
+    createdByAdmin: actingUser.role === 'admin' ? actingUser._id : null,
+    createdBySalesUserId: actingUser._id,
+    assignedToSalesUserId: actingUser._id,
+    salesTeamId: actingUser.salesTeamId || null,
+    isDummyTrial: true,
+    dummyTrialPhoneNormalized: norm.normalized,
+    dummyTrialExpiresAt: expiresAt,
+    dummyTrialUsed: false,
+    dummyTrialUsedAt: null,
+    dummyTrialCreatedBySalesUserId: actingUser._id,
+    dummyTrialTeamId: actingUser.salesTeamId || null,
+    dummyTrialIsException: isException,
+    dummyTrialLeaderSeenAt: actingUser.role === 'sales_leader' ? now : null,
+    dummyTrialNotes: notes
+  });
+
+  // Notify Super Admin immediately
+  const team = actingUser.salesTeamId ? await SalesTeam.findById(actingUser.salesTeamId).select('name').lean() : null;
+  const repLabel = actingUser.fullName || actingUser.email || actingUser.phone || 'عضو مبيعات';
+  const expiresStr = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Cairo',
+    hour: '2-digit',
+    minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit'
+  }).format(expiresAt);
+
+  await AdminNotification.create({
+    type: 'DUMMY_TRIAL_CREATED',
+    priority: isException ? 'high' : 'medium',
+    title: isException
+      ? `استثناء حساب تجريبي (ساعتين): ${norm.local}`
+      : `حساب تجريبي جديد (ساعتين / استخدام واحد): ${norm.local}`,
+    message: `قام ${repLabel}${team?.name ? ` (${team.name})` : ''} بإنشاء حساب تجريبي للعميل (${companyName} — ${norm.local})${isException ? ' [استثناء قائد فريق لرقم لم يُستخدم]' : ''}. صالح لاستخدام واحد حتى ${expiresStr}.`,
+    status: 'unread'
+  }).catch(() => {});
+
+  return {
+    trial: {
+      _id: company._id,
+      companyName: company.companyName,
+      phone: company.phone,
+      expiresAt,
+      isException,
+      used: false
+    },
+    credentials: {
+      email: loginEmail,
+      phone: company.phone,
+      tempPassword,
+      expiresAt
+    }
+  };
+}
+
+async function listDummyTrialAccounts(actingUser, { teamId = '' } = {}) {
+  const filter = { isDummyTrial: true };
+  if (actingUser.role === 'admin') {
+    if (teamId) filter.dummyTrialTeamId = teamId;
+  } else if (actingUser.role === 'sales_leader') {
+    filter.dummyTrialTeamId = actingUser.salesTeamId;
+  } else {
+    filter.dummyTrialCreatedBySalesUserId = actingUser._id;
+  }
+
+  const items = await Company.find(filter)
+    .populate('dummyTrialCreatedBySalesUserId', 'fullName role email phone')
+    .populate('dummyTrialTeamId', 'name')
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .lean();
+
+  const now = Date.now();
+  return items.map((c) => {
+    const expired = c.dummyTrialExpiresAt && new Date(c.dummyTrialExpiresAt).getTime() < now;
+    const used = Boolean(c.dummyTrialUsed) || (c.searchesUsed || 0) >= 1;
+    let trialStatus = 'active';
+    if (used) trialStatus = 'used';
+    else if (expired || c.isDeleted || c.subscriptionStatus === 'expired') trialStatus = 'expired';
+    return {
+      _id: c._id,
+      companyName: c.companyName,
+      phone: c.phone,
+      email: c.email,
+      notes: c.dummyTrialNotes || '',
+      createdBy: c.dummyTrialCreatedBySalesUserId || null,
+      team: c.dummyTrialTeamId || null,
+      createdAt: c.createdAt,
+      expiresAt: c.dummyTrialExpiresAt,
+      used,
+      usedAt: c.dummyTrialUsedAt,
+      isException: Boolean(c.dummyTrialIsException),
+      leaderSeenAt: c.dummyTrialLeaderSeenAt,
+      trialStatus
+    };
+  });
+}
+
+async function markDummyTrialsSeen(actingUser) {
+  if (actingUser.role === 'sales_leader') {
+    await Company.updateMany(
+      { isDummyTrial: true, dummyTrialTeamId: actingUser.salesTeamId, dummyTrialLeaderSeenAt: null },
+      { $set: { dummyTrialLeaderSeenAt: new Date() } }
+    );
+  }
+  return { success: true };
+}
+
 module.exports = {
   getCairoParts,
   getSalesConfig,
@@ -1463,6 +1680,9 @@ module.exports = {
   createSalesLead,
   listSalesLeads,
   cancelSalesLead,
+  createDummyTrialAccount,
+  listDummyTrialAccounts,
+  markDummyTrialsSeen,
   getAnalytics,
   computeSnapshot
 };

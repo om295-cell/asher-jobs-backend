@@ -198,6 +198,33 @@ async function cancelLead(req, res, next) {
   }
 }
 
+// Dummy 2-hour 1-use trial accounts
+async function createDummyTrial(req, res, next) {
+  try {
+    const result = await salesService.createDummyTrialAccount(req.user, req.body || {});
+    return successResponse(res, result, 'تم إنشاء الحساب التجريبي (صالح لاستخدام واحد خلال ساعتين) وإرسال إشعار لقائد الفريق والإدارة.', 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function listDummyTrials(req, res, next) {
+  try {
+    const list = await salesService.listDummyTrialAccounts(req.user, { teamId: req.query.teamId || '' });
+    return successResponse(res, list);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function markDummyTrialsSeen(req, res, next) {
+  try {
+    return successResponse(res, await salesService.markDummyTrialsSeen(req.user));
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getConfig,
   updateConfig,
@@ -218,5 +245,8 @@ module.exports = {
   listLeads,
   createLead,
   cancelLead,
+  createDummyTrial,
+  listDummyTrials,
+  markDummyTrialsSeen,
   getAnalytics
 };
