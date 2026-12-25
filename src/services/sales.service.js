@@ -542,8 +542,10 @@ async function provisionCompanyAccount({
     throw { statusCode: 400, message: 'يرجى إدخال رقم هاتف مصري صحيح (11 رقم).', code: 'INVALID_PHONE' };
   }
 
-  const uniqueSuffix = crypto.randomBytes(3).toString('hex');
-  const cleanEmail = String(email || '').trim().toLowerCase() || `comp-${uniqueSuffix}@asher-jobs.local`;
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw { statusCode: 400, message: 'البريد الإلكتروني مطلوب وصحيح لأن الشركة ستستخدمه لتسجيل الدخول.', code: 'EMAIL_REQUIRED' };
+  }
   const tempPassword = `Temp@${crypto.randomInt(1000, 9999)}`;
   const passwordHash = await bcrypt.hash(tempPassword, 10);
 
@@ -861,10 +863,14 @@ async function submitFreeExceptionRequest(actingUser, payload) {
     if (!cleanName) {
       throw { statusCode: 400, message: 'اسم الشركة أو مسؤول الموارد البشرية مطلوب.', code: 'NAME_REQUIRED' };
     }
+    const cleanEmail = String(payload.email || '').trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      throw { statusCode: 400, message: 'البريد الإلكتروني مطلوب وصحيح لأن الشركة ستستخدمه لتسجيل الدخول.', code: 'EMAIL_REQUIRED' };
+    }
     newCompanyPayload = {
       companyName: cleanName,
       contactPerson: String(payload.contactPerson || cleanName).trim(),
-      email: String(payload.email || '').trim().toLowerCase(),
+      email: cleanEmail,
       phone: norm.local,
       accountType: payload.accountType === 'individual_hr' ? 'individual_hr' : 'company',
       governorate: String(payload.governorate || 'الشرقية').trim(),
