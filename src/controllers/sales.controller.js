@@ -252,6 +252,28 @@ async function markPasswordResetsSeen(req, res, next) {
   }
 }
 
+// Super Admin manual sales adjustments (add / deduct for refunds or unreflected sales)
+async function createAdjustment(req, res, next) {
+  try {
+    const doc = await salesService.createManualAdjustment(req.user, req.body || {}, req);
+    const msg = doc.amountEgp < 0
+      ? 'تم خصم المبلغ من أرقام العضو وإعادة احتساب العمولات والتارجت.'
+      : 'تمت إضافة المبلغ إلى أرقام العضو وإعادة احتساب العمولات والتارجت.';
+    return successResponse(res, doc, msg, 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function deleteAdjustment(req, res, next) {
+  try {
+    const result = await salesService.deleteManualAdjustment(req.user, req.params.adjustmentId, req);
+    return successResponse(res, result, 'تم حذف التعديل اليدوي وإعادة احتساب الأرقام.');
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getConfig,
   updateConfig,
@@ -278,5 +300,7 @@ module.exports = {
   resetCompanyPassword,
   listPasswordResets,
   markPasswordResetsSeen,
+  createAdjustment,
+  deleteAdjustment,
   getAnalytics
 };

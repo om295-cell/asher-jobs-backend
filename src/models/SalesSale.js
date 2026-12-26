@@ -5,7 +5,7 @@ const salesSaleSchema = new mongoose.Schema(
     companyId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Company',
-      required: true,
+      default: null,
       index: true
     },
     companyName: {
@@ -44,20 +44,20 @@ const salesSaleSchema = new mongoose.Schema(
     },
     saleType: {
       type: String,
-      enum: ['new_account', 'renewal'],
+      enum: ['new_account', 'renewal', 'adjustment', 'refund'],
       required: true,
       index: true
     },
     paymentType: {
       type: String,
-      enum: ['paid', 'free_exception'],
+      enum: ['paid', 'free_exception', 'adjustment'],
       required: true,
       default: 'paid',
       index: true
     },
     planName: {
       type: String,
-      enum: ['Basic', 'Gold', 'Platinum', 'Custom'],
+      enum: ['Basic', 'Gold', 'Platinum', 'Custom', 'Adjustment'],
       default: 'Basic'
     },
     durationDays: {
@@ -66,8 +66,17 @@ const salesSaleSchema = new mongoose.Schema(
     },
     amountEgp: {
       type: Number,
-      required: true,
-      min: 0
+      required: true
+    },
+    isManualAdjustment: {
+      type: Boolean,
+      default: false,
+      index: true
+    },
+    adjustmentReason: {
+      type: String,
+      default: '',
+      trim: true
     },
     saleDate: {
       type: Date,

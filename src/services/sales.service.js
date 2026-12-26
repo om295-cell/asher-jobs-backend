@@ -1172,11 +1172,13 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
     if (!tEntry) continue;
 
     const uId = String(s.salesUserId?._id || s.salesUserId);
-    const isPaid = s.paymentType === 'paid' && s.amountEgp > 0;
+    const isAdjustment = Boolean(s.isManualAdjustment || s.paymentType === 'adjustment' || s.saleType === 'adjustment' || s.saleType === 'refund');
+    const isPaid = !isAdjustment && s.paymentType === 'paid' && s.amountEgp > 0;
+    const affectsRevenue = isPaid || isAdjustment;
     const isNew = s.saleType === 'new_account';
 
     tEntry.totalDeals += isPaid ? 1 : 0;
-    tEntry.totalFreeDeals += isPaid ? 0 : 1;
+    tEntry.totalFreeDeals += (!isPaid && !isAdjustment) ? 1 : 0;
     if (isPaid) {
       if (isNew) tEntry.totalNewAccounts += 1;
       else tEntry.totalRenewals += 1;
@@ -1184,22 +1186,26 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
 
     const agentObj = tEntry.agents.find((a) => a._id === uId);
     if (agentObj) {
-      if (isPaid) {
+      if (affectsRevenue) {
         agentObj.paidSales += s.amountEgp;
-        agentObj.paidDeals += 1;
-        if (isNew) agentObj.newAccounts += 1;
-        else agentObj.renewals += 1;
+        if (isPaid) {
+          agentObj.paidDeals += 1;
+          if (isNew) agentObj.newAccounts += 1;
+          else agentObj.renewals += 1;
+        }
         tEntry.agentsPaidSales += s.amountEgp;
         tEntry.totalTeamPaidSales += s.amountEgp;
       } else {
         agentObj.freeDeals += 1;
       }
     } else if (tEntry.leader && tEntry.leader._id === uId) {
-      if (isPaid) {
+      if (affectsRevenue) {
         tEntry.leader.paidSales += s.amountEgp;
-        tEntry.leader.paidDeals += 1;
-        if (isNew) tEntry.leader.newAccounts += 1;
-        else tEntry.leader.renewals += 1;
+        if (isPaid) {
+          tEntry.leader.paidDeals += 1;
+          if (isNew) tEntry.leader.newAccounts += 1;
+          else tEntry.leader.renewals += 1;
+        }
         tEntry.leaderOwnPaidSales += s.amountEgp;
         tEntry.totalTeamPaidSales += s.amountEgp;
       } else {
@@ -1207,7 +1213,7 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
       }
     }
 
-    if (isPaid) {
+    if (affectsRevenue) {
       const mKey = s.cairoMonth;
       if (!monthlyBucket.has(tId)) monthlyBucket.set(tId, new Map());
       const tMonths = monthlyBucket.get(tId);
@@ -1231,7 +1237,7 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
       let allHitThisMonth = tEntry.agents.length > 0;
 
       for (const agent of tEntry.agents) {
-        const mSales = mUsers.get(agent._id) || 0;
+        const mSales = Math.max(0, mUsers.get(agent._id) || 0);
         monthAgentsTotal += mSales;
         const mComm = Math.round(mSales * (cfg.commissionRatePct / 100));
         agent.baseCommission += mComm;
@@ -1256,7 +1262,7 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
         const tlOverride = Math.round(monthAgentsTotal * (cfg.tlTeamOverrideRatePct / 100));
         tEntry.leader.teamOverrideCommission += tlOverride;
 
-        const tlOwnMonthSales = mUsers.get(tEntry.leader._id) || 0;
+        const tlOwnMonthSales = Math.max(0, mUsers.get(tEntry.leader._id) || 0);
         if (allHitThisMonth) {
           tEntry.leader.monthsUnlocked += 1;
           tEntry.leader.netGiftEarned += cfg.netGiftEgp;
@@ -1380,10 +1386,10 @@ async function getAnalytics(actingUser, { period = 'monthly', referenceDate = nu
   // Build daily breakdown series inside current range (for charts/insights)
   const dailyMap = new Map();
   for (const s of currentSales) {
-    if (s.paymentType !== 'paid') continue;
+    if (s.paymentType !== 'paid' && s.paymentType !== 'adjustment') continue;
     const prev = dailyMap.get(s.cairoDate) || { date: s.cairoDate, paidSales: 0, deals: 0 };
     prev.paidSales += s.amountEgp;
-    prev.deals += 1;
+    if (s.paymentType === 'paid') prev.deals += 1;
     dailyMap.set(s.cairoDate, prev);
   }
   const dailyBreakdown = Array.from(dailyMap.values()).sort((a, b) => a.date.localeCompare(b.date));
@@ -1846,6 +1852,114 @@ async function markPasswordResetsSeen(actingUser) {
   return { success: true };
 }
 
+// ============================================================================
+// SUPER ADMIN MANUAL SALES ADJUSTMENTS (Refunds / Missing / Unreflected Sales)
+// ============================================================================
+async function createManualAdjustment(adminUser, payload = {}, req = null) {
+  if (!adminUser || adminUser.role !== 'admin') {
+    throw { statusCode: 403, message: 'فقط المدير العام يمكنه تعديل أرقام المبيعات.', code: 'ADMIN_ONLY' };
+  }
+
+  assertValidObjectId(payload.salesUserId, 'معرف عضو المبيعات');
+  const targetUser = await User.findById(payload.salesUserId).lean();
+  if (!targetUser || !['sales_leader', 'sales_agent'].includes(targetUser.role)) {
+    throw { statusCode: 404, message: 'عضو المبيعات غير موجود.', code: 'MEMBER_NOT_FOUND' };
+  }
+  if (!targetUser.salesTeamId) {
+    throw { statusCode: 400, message: 'هذا العضو غير مرتبط بفريق مبيعات.', code: 'NO_TEAM' };
+  }
+
+  const direction = payload.direction === 'deduct' ? 'deduct' : 'add';
+  const absAmount = parseSafeAmount(payload.amountEgp, 0);
+  if (absAmount <= 0) {
+    throw { statusCode: 400, message: 'يرجى إدخال قيمة موجبة أكبر من صفر للتعديل.', code: 'INVALID_AMOUNT' };
+  }
+
+  const reason = typeof payload.reason === 'string' ? sanitizeText(payload.reason, 400) : '';
+  if (reason.length < 3) {
+    throw { statusCode: 400, message: 'يرجى كتابة سبب واضح للتعديل (مثال: استرداد مبلغ أو عملية لم تظهر).', code: 'REASON_REQUIRED' };
+  }
+
+  const companyName = typeof payload.companyName === 'string' ? sanitizeText(payload.companyName, 140) : '';
+  const companyPhone = typeof payload.companyPhone === 'string' ? sanitizeText(payload.companyPhone, 25) : '';
+
+  let saleDateObj = new Date();
+  if (typeof payload.adjustmentDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(payload.adjustmentDate.trim())) {
+    const parsed = new Date(`${payload.adjustmentDate.trim()}T12:00:00Z`);
+    if (!Number.isNaN(parsed.getTime())) saleDateObj = parsed;
+  }
+  const parts = getCairoParts(saleDateObj);
+  const signedAmount = direction === 'deduct' ? -absAmount : absAmount;
+
+  const adjustment = await SalesSale.create({
+    companyId: null,
+    companyName: companyName || (direction === 'deduct' ? 'خصم / استرداد يدوي' : 'إضافة مبيعات يدوية'),
+    companyPhone: companyPhone || '—',
+    salesUserId: targetUser._id,
+    salesRole: targetUser.role,
+    teamId: targetUser.salesTeamId,
+    createdByUserId: adminUser._id,
+    saleType: direction === 'deduct' ? 'refund' : 'adjustment',
+    paymentType: 'adjustment',
+    planName: 'Adjustment',
+    durationDays: 0,
+    amountEgp: signedAmount,
+    isManualAdjustment: true,
+    adjustmentReason: reason,
+    saleDate: saleDateObj,
+    cairoDate: parts.cairoDate,
+    cairoMonth: parts.cairoMonth,
+    cairoQuarter: parts.cairoQuarter,
+    cairoYear: parts.cairoYear,
+    notes: reason
+  });
+
+  await logActivity({
+    actorId: adminUser._id,
+    actorRole: 'admin',
+    action: direction === 'deduct' ? 'SALES_ADJUSTMENT_DEDUCT' : 'SALES_ADJUSTMENT_ADD',
+    entityType: 'SalesSale',
+    entityId: adjustment._id,
+    metadata: {
+      salesUserId: String(targetUser._id),
+      salesUserName: targetUser.fullName,
+      amountEgp: signedAmount,
+      reason,
+      cairoDate: parts.cairoDate
+    },
+    req
+  }).catch(() => {});
+
+  return adjustment.toObject();
+}
+
+async function deleteManualAdjustment(adminUser, adjustmentId, req = null) {
+  if (!adminUser || adminUser.role !== 'admin') {
+    throw { statusCode: 403, message: 'فقط المدير العام يمكنه حذف التعديلات اليدوية.', code: 'ADMIN_ONLY' };
+  }
+  assertValidObjectId(adjustmentId, 'معرف التعديل');
+
+  const doc = await SalesSale.findById(adjustmentId);
+  if (!doc) throw { statusCode: 404, message: 'السجل غير موجود.', code: 'NOT_FOUND' };
+  if (!doc.isManualAdjustment && doc.paymentType !== 'adjustment') {
+    throw { statusCode: 400, message: 'يمكن حذف التعديلات اليدوية فقط من هنا.', code: 'NOT_ADJUSTMENT' };
+  }
+
+  await SalesSale.deleteOne({ _id: doc._id });
+
+  await logActivity({
+    actorId: adminUser._id,
+    actorRole: 'admin',
+    action: 'SALES_ADJUSTMENT_DELETED',
+    entityType: 'SalesSale',
+    entityId: doc._id,
+    metadata: { amountEgp: doc.amountEgp, reason: doc.adjustmentReason || doc.notes },
+    req
+  }).catch(() => {});
+
+  return { deletedId: String(doc._id) };
+}
+
 module.exports = {
   getCairoParts,
   getSalesConfig,
@@ -1874,6 +1988,8 @@ module.exports = {
   resetCompanyPasswordBySales,
   listSalesPasswordResets,
   markPasswordResetsSeen,
+  createManualAdjustment,
+  deleteManualAdjustment,
   getAnalytics,
   computeSnapshot
 };
