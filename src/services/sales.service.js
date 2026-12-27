@@ -6,6 +6,7 @@ const Company = require('../models/Company');
 const SalesConfig = require('../models/SalesConfig');
 const SalesTeam = require('../models/SalesTeam');
 const SalesSale = require('../models/SalesSale');
+const SalesMonthlyArchive = require('../models/SalesMonthlyArchive');
 const SalesLead = require('../models/SalesLead');
 const SalesPasswordResetLog = require('../models/SalesPasswordResetLog');
 const FreeSubscriptionRequest = require('../models/FreeSubscriptionRequest');
@@ -65,6 +66,26 @@ function getCairoParts(date = new Date()) {
     cairoYear: String(y)
   };
 }
+
+function isValidMonthKey(str) {
+  return typeof str === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(str);
+}
+
+function getPreviousCairoMonth(cairoMonth) {
+  if (!isValidMonthKey(cairoMonth)) return '';
+  const [y, m] = cairoMonth.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 2, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+function getNextResetDate(cairoMonth) {
+  if (!isValidMonthKey(cairoMonth)) return '';
+  const [y, m] = cairoMonth.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-01`;
+}
+
+let lastAutoArchiveMonth = '';
 
 function getMonthKeysInRange(startDate, endDate) {
   const keys = [];
@@ -1302,6 +1323,14 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
 async function getAnalytics(actingUser, { period = 'monthly', referenceDate = null, teamId = '' } = {}) {
   const cfg = await getSalesConfig();
   const bounds = resolvePeriodBounds(period, referenceDate);
+  const currentCairoMonth = getCairoParts().cairoMonth;
+  const nextResetDate = getNextResetDate(currentCairoMonth);
+
+  // Serverless-safe lazy monthly archive when Cairo month rolls over (non-blocking)
+  if (lastAutoArchiveMonth !== currentCairoMonth) {
+    lastAutoArchiveMonth = currentCairoMonth;
+    ensurePastMonthsArchived().catch(() => {});
+  }
 
   const teamFilter = {};
   if (actingUser.role === 'admin') {
@@ -1355,6 +1384,8 @@ async function getAnalytics(actingUser, { period = 'monthly', referenceDate = nu
       period: bounds.period,
       label: bounds.label,
       prevLabel: bounds.prev.label,
+      currentCairoMonth,
+      nextResetDate,
       agent: me,
       previous: prevMe,
       deltaSalesPct: calcDeltaPct(me?.paidSales || 0, prevMe?.paidSales || 0),
@@ -1421,6 +1452,8 @@ async function getAnalytics(actingUser, { period = 'monthly', referenceDate = nu
     period: bounds.period,
     label: bounds.label,
     prevLabel: bounds.prev.label,
+    currentCairoMonth,
+    nextResetDate,
     totals,
     previousTotals: prevTotals,
     comparison: {
@@ -1930,6 +1963,11 @@ async function createManualAdjustment(adminUser, payload = {}, req = null) {
     req
   }).catch(() => {});
 
+  // If Super Admin adjusted a past (already closed) month, keep its archive snapshot synced
+  if (parts.cairoMonth < getCairoParts().cairoMonth) {
+    await archiveMonthSnapshot(parts.cairoMonth, { force: true, archivedBy: 'admin' }).catch(() => {});
+  }
+
   return adjustment.toObject();
 }
 
@@ -1947,6 +1985,10 @@ async function deleteManualAdjustment(adminUser, adjustmentId, req = null) {
 
   await SalesSale.deleteOne({ _id: doc._id });
 
+  if (doc.cairoMonth && doc.cairoMonth < getCairoParts().cairoMonth) {
+    await archiveMonthSnapshot(doc.cairoMonth, { force: true, archivedBy: 'admin' }).catch(() => {});
+  }
+
   await logActivity({
     actorId: adminUser._id,
     actorRole: 'admin',
@@ -1960,8 +2002,307 @@ async function deleteManualAdjustment(adminUser, adjustmentId, req = null) {
   return { deletedId: String(doc._id) };
 }
 
+// ============================================================================
+// MONTHLY RESET & ARCHIVING (Africa/Cairo YYYY-MM snapshots)
+// ============================================================================
+function buildCompactSaleEntry(s) {
+  return {
+    saleId: String(s._id || ''),
+    companyName: s.companyName || '',
+    companyPhone: s.companyPhone || '',
+    salesUserId: String(s.salesUserId?._id || s.salesUserId || ''),
+    salesUserName: s.salesUserId?.fullName || '',
+    salesRole: s.salesRole || '',
+    saleType: s.saleType || '',
+    paymentType: s.paymentType || '',
+    planName: s.planName || '',
+    durationDays: s.durationDays || 0,
+    amountEgp: Number(s.amountEgp || 0),
+    isManualAdjustment: Boolean(s.isManualAdjustment),
+    adjustmentReason: s.adjustmentReason || '',
+    cairoDate: s.cairoDate || '',
+    saleDate: s.saleDate || null,
+    notes: s.notes || ''
+  };
+}
+
+function shapeArchiveForAgent(doc, agentIdStr) {
+  const myAgent = (doc.agents || []).find((a) => String(a._id) === agentIdStr) || null;
+  const mySales = (doc.salesSummary || []).filter((s) => String(s.salesUserId) === agentIdStr);
+  if (!myAgent && mySales.length === 0) return null;
+
+  return {
+    _id: doc._id,
+    teamId: doc.teamId,
+    teamName: doc.teamName,
+    cairoMonth: doc.cairoMonth,
+    cairoQuarter: doc.cairoQuarter,
+    cairoYear: doc.cairoYear,
+    configSnapshot: doc.configSnapshot,
+    archivedAt: doc.archivedAt,
+    lastSyncedAt: doc.lastSyncedAt,
+    archivedBy: doc.archivedBy,
+    syncCount: doc.syncCount || 1,
+    agent: myAgent || {
+      _id: agentIdStr,
+      paidSales: 0,
+      paidDeals: 0,
+      freeDeals: 0,
+      newAccounts: 0,
+      renewals: 0,
+      baseCommission: 0,
+      netGiftEarned: 0,
+      totalEarnings: 0,
+      targetAchieved: false,
+      targetPct: 0
+    },
+    sales: mySales
+  };
+}
+
+async function archiveMonthSnapshot(monthKey, { force = false, archivedBy = 'system' } = {}) {
+  const currentCairoMonth = getCairoParts().cairoMonth;
+  if (!isValidMonthKey(monthKey)) {
+    throw { statusCode: 400, message: 'صيغة الشهر غير صالحة (يجب أن تكون YYYY-MM).', code: 'INVALID_MONTH' };
+  }
+  if (monthKey >= currentCairoMonth) {
+    throw {
+      statusCode: 400,
+      message: 'لا يمكن أرشفة الشهر الحالي أو شهر مستقبلي. تتم الأرشفة تلقائياً للشهور المنتهية فقط.',
+      code: 'MONTH_NOT_CLOSED'
+    };
+  }
+
+  const [y, m] = monthKey.split('-').map(Number);
+  const cairoQuarter = `${y}-Q${Math.ceil(m / 3)}`;
+  const cairoYear = String(y);
+
+  const [cfg, teams, monthSales] = await Promise.all([
+    getSalesConfig(),
+    SalesTeam.find({})
+      .populate('teamLeaderId', 'fullName email phone accountStatus')
+      .populate('memberIds', 'fullName email phone accountStatus')
+      .sort({ createdAt: 1 })
+      .lean(),
+    SalesSale.find({ cairoMonth: monthKey })
+      .populate('salesUserId', 'fullName role email phone')
+      .sort({ saleDate: -1 })
+      .lean()
+  ]);
+
+  if (teams.length === 0) {
+    return { monthKey, created: 0, updated: 0, skipped: 0 };
+  }
+
+  const snapshots = await computeSnapshot(teams, monthSales, cfg, [monthKey]);
+  const existingDocs = await SalesMonthlyArchive.find({ cairoMonth: monthKey }).lean();
+  const existingByTeam = new Map(existingDocs.map((d) => [String(d.teamId), d]));
+
+  const configSnapshot = {
+    commissionRatePct: cfg.commissionRatePct,
+    tlTeamOverrideRatePct: cfg.tlTeamOverrideRatePct,
+    tlSoloBonusRatePct: cfg.tlSoloBonusRatePct,
+    agentMonthlyTargetEgp: cfg.agentMonthlyTargetEgp,
+    netGiftEgp: cfg.netGiftEgp
+  };
+
+  let created = 0;
+  let updated = 0;
+  let skipped = 0;
+  const now = new Date();
+
+  for (const tSnap of snapshots) {
+    const tIdStr = String(tSnap._id);
+    const existing = existingByTeam.get(tIdStr);
+    if (existing && !force) {
+      skipped += 1;
+      continue;
+    }
+
+    const teamSales = monthSales
+      .filter((s) => String(s.teamId?._id || s.teamId) === tIdStr)
+      .map(buildCompactSaleEntry);
+
+    const payload = {
+      teamName: tSnap.name,
+      cairoQuarter,
+      cairoYear,
+      configSnapshot,
+      totals: {
+        agentsPaidSales: tSnap.agentsPaidSales,
+        leaderOwnPaidSales: tSnap.leaderOwnPaidSales,
+        totalTeamPaidSales: tSnap.totalTeamPaidSales,
+        countedSalesForCommission: tSnap.countedSalesForCommission,
+        totalDeals: tSnap.totalDeals,
+        totalFreeDeals: tSnap.totalFreeDeals,
+        totalNewAccounts: tSnap.totalNewAccounts,
+        totalRenewals: tSnap.totalRenewals,
+        totalCommissionsAndGifts: tSnap.totalCommissionsAndGifts,
+        allAgentsHitTarget: Boolean(tSnap.allAgentsHitTarget)
+      },
+      leader: tSnap.leader || null,
+      agents: tSnap.agents || [],
+      salesSummary: teamSales,
+      lastSyncedAt: now,
+      archivedBy: archivedBy === 'admin' ? 'admin' : 'system'
+    };
+
+    if (existing) {
+      await SalesMonthlyArchive.updateOne(
+        { _id: existing._id },
+        { $set: payload, $inc: { syncCount: 1 } }
+      );
+      updated += 1;
+    } else {
+      await SalesMonthlyArchive.updateOne(
+        { teamId: tSnap._id, cairoMonth: monthKey },
+        {
+          $set: payload,
+          $setOnInsert: {
+            teamId: tSnap._id,
+            cairoMonth: monthKey,
+            archivedAt: now,
+            syncCount: 1
+          }
+        },
+        { upsert: true }
+      );
+      created += 1;
+    }
+  }
+
+  return { monthKey, created, updated, skipped };
+}
+
+async function ensurePastMonthsArchived() {
+  const currentCairoMonth = getCairoParts().cairoMonth;
+  const prevMonth = getPreviousCairoMonth(currentCairoMonth);
+
+  const [saleMonths, teamsCount] = await Promise.all([
+    SalesSale.distinct('cairoMonth', { cairoMonth: { $lt: currentCairoMonth } }),
+    SalesTeam.countDocuments({})
+  ]);
+
+  if (teamsCount === 0) return { archivedMonths: [] };
+
+  const targetMonthsSet = new Set(
+    (saleMonths || []).filter((m) => isValidMonthKey(m) && m < currentCairoMonth)
+  );
+  if (prevMonth && isValidMonthKey(prevMonth)) {
+    targetMonthsSet.add(prevMonth);
+  }
+
+  const targetMonths = Array.from(targetMonthsSet).sort();
+  if (targetMonths.length === 0) return { archivedMonths: [] };
+
+  const existingPairs = await SalesMonthlyArchive.find(
+    { cairoMonth: { $in: targetMonths } },
+    { cairoMonth: 1, teamId: 1 }
+  ).lean();
+
+  const countsByMonth = new Map();
+  for (const row of existingPairs) {
+    countsByMonth.set(row.cairoMonth, (countsByMonth.get(row.cairoMonth) || 0) + 1);
+  }
+
+  const archivedMonths = [];
+  for (const mKey of targetMonths) {
+    if ((countsByMonth.get(mKey) || 0) < teamsCount) {
+      await archiveMonthSnapshot(mKey, { force: false, archivedBy: 'system' });
+      archivedMonths.push(mKey);
+    }
+  }
+
+  return { archivedMonths };
+}
+
+async function listMonthlyArchives(actingUser, { month = '', teamId = '' } = {}) {
+  const currentCairoMonth = getCairoParts().cairoMonth;
+  const nextResetDate = getNextResetDate(currentCairoMonth);
+
+  await ensurePastMonthsArchived();
+
+  const cleanMonth = typeof month === 'string' ? month.trim() : '';
+  if (cleanMonth && !isValidMonthKey(cleanMonth)) {
+    throw { statusCode: 400, message: 'صيغة الشهر غير صالحة (مثال: 2026-11).', code: 'INVALID_MONTH' };
+  }
+
+  const baseFilter = {};
+  if (actingUser.role === 'admin') {
+    if (teamId) {
+      assertValidObjectId(teamId, 'معرف الفريق');
+      baseFilter.teamId = teamId;
+    }
+  } else {
+    if (!actingUser.salesTeamId) {
+      return {
+        scope: actingUser.role === 'sales_leader' ? 'leader' : 'agent',
+        currentCairoMonth,
+        nextResetDate,
+        availableMonths: [],
+        archives: [],
+        teams: []
+      };
+    }
+    baseFilter.teamId = actingUser.salesTeamId;
+  }
+
+  const availableMonthsRaw = await SalesMonthlyArchive.distinct('cairoMonth', baseFilter);
+  const availableMonths = (availableMonthsRaw || []).sort((a, b) => b.localeCompare(a));
+
+  const query = { ...baseFilter };
+  if (cleanMonth) query.cairoMonth = cleanMonth;
+
+  const docs = await SalesMonthlyArchive.find(query)
+    .sort({ cairoMonth: -1, teamName: 1 })
+    .lean();
+
+  // Strict server-side scoping for sales_agent: NEVER expose teammates or leader!
+  if (actingUser.role === 'sales_agent') {
+    const myIdStr = String(actingUser._id);
+    const agentArchives = docs
+      .map((d) => shapeArchiveForAgent(d, myIdStr))
+      .filter(Boolean);
+    const agentMonths = Array.from(new Set(agentArchives.map((a) => a.cairoMonth))).sort((a, b) => b.localeCompare(a));
+    return {
+      scope: 'agent',
+      currentCairoMonth,
+      nextResetDate,
+      availableMonths: cleanMonth ? availableMonths : agentMonths,
+      archives: agentArchives
+    };
+  }
+
+  if (actingUser.role === 'sales_leader') {
+    return {
+      scope: 'leader',
+      currentCairoMonth,
+      nextResetDate,
+      availableMonths,
+      archives: docs
+    };
+  }
+
+  const teams = await SalesTeam.find({}, { name: 1 }).sort({ name: 1 }).lean();
+  return {
+    scope: 'admin',
+    currentCairoMonth,
+    nextResetDate,
+    availableMonths,
+    teams,
+    archives: docs
+  };
+}
+
 module.exports = {
   getCairoParts,
+  isValidMonthKey,
+  getPreviousCairoMonth,
+  getNextResetDate,
+  shapeArchiveForAgent,
+  archiveMonthSnapshot,
+  ensurePastMonthsArchived,
+  listMonthlyArchives,
   getSalesConfig,
   updateSalesConfig,
   listTeams,

@@ -274,6 +274,30 @@ async function deleteAdjustment(req, res, next) {
   }
 }
 
+// Monthly reset archives (closed YYYY-MM snapshots)
+async function listArchives(req, res, next) {
+  try {
+    const result = await salesService.listMonthlyArchives(req.user, {
+      month: req.query.month || '',
+      teamId: req.query.teamId || ''
+    });
+    return successResponse(res, result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function runArchive(req, res, next) {
+  try {
+    const rawMonth = req.body?.month || salesService.getPreviousCairoMonth(salesService.getCairoParts().cairoMonth);
+    const force = req.body?.force !== false;
+    const result = await salesService.archiveMonthSnapshot(rawMonth, { force, archivedBy: 'admin' });
+    return successResponse(res, result, `تم أرشفة وتحديث شهر ${result.monthKey} بنجاح.`);
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getConfig,
   updateConfig,
@@ -302,5 +326,7 @@ module.exports = {
   markPasswordResetsSeen,
   createAdjustment,
   deleteAdjustment,
+  listArchives,
+  runArchive,
   getAnalytics
 };

@@ -10,6 +10,8 @@ router.use(authenticate);
 // Shared read (admin, sales_leader, sales_agent)
 router.get('/config', authorize('admin', 'sales_leader', 'sales_agent'), controller.getConfig);
 router.get('/analytics', authorize('admin', 'sales_leader', 'sales_agent'), controller.getAnalytics);
+router.get('/archives', authorize('admin', 'sales_leader', 'sales_agent'), controller.listArchives);
+router.post('/archives/run', authorize('admin'), controller.runArchive);
 
 // Company phone lookup, paid creation, renewal
 router.get('/companies/check-phone', authorize('admin', 'sales_leader', 'sales_agent'), controller.checkCompanyPhone);
