@@ -2002,6 +2002,57 @@ async function deleteManualAdjustment(adminUser, adjustmentId, req = null) {
   return { deletedId: String(doc._id) };
 }
 
+async function deleteSaleByAdmin(adminUser, saleId, req = null) {
+  if (!adminUser || adminUser.role !== 'admin') {
+    throw { statusCode: 403, message: 'فقط المدير العام يمكنه حذف عمليات البيع.', code: 'ADMIN_ONLY' };
+  }
+  assertValidObjectId(saleId, 'معرف عملية البيع');
+
+  const doc = await SalesSale.findById(saleId).populate('salesUserId', 'fullName role email phone');
+  if (!doc) throw { statusCode: 404, message: 'عملية البيع غير موجودة.', code: 'NOT_FOUND' };
+
+  const salesUserIdStr = String(doc.salesUserId?._id || doc.salesUserId || '');
+  const salesUserName = doc.salesUserId?.fullName || '';
+
+  await SalesSale.deleteOne({ _id: doc._id });
+
+  // If the deleted sale was in a closed past month, re-sync that month's archive snapshot
+  if (doc.cairoMonth && doc.cairoMonth < getCairoParts().cairoMonth) {
+    await archiveMonthSnapshot(doc.cairoMonth, { force: true, archivedBy: 'admin' }).catch(() => {});
+  }
+
+  await logActivity({
+    actorId: adminUser._id,
+    actorRole: 'admin',
+    action: doc.isManualAdjustment ? 'SALES_ADJUSTMENT_DELETED' : 'SALES_SALE_DELETED',
+    entityType: 'SalesSale',
+    entityId: doc._id,
+    metadata: {
+      salesUserId: salesUserIdStr,
+      salesUserName,
+      salesRole: doc.salesRole,
+      teamId: String(doc.teamId || ''),
+      companyId: doc.companyId ? String(doc.companyId) : null,
+      companyName: doc.companyName,
+      saleType: doc.saleType,
+      paymentType: doc.paymentType,
+      amountEgp: doc.amountEgp,
+      cairoDate: doc.cairoDate,
+      cairoMonth: doc.cairoMonth,
+      reason: doc.adjustmentReason || doc.notes || ''
+    },
+    req
+  }).catch(() => {});
+
+  return {
+    deletedId: String(doc._id),
+    cairoMonth: doc.cairoMonth,
+    salesUserId: salesUserIdStr,
+    salesRole: doc.salesRole,
+    amountEgp: doc.amountEgp
+  };
+}
+
 // ============================================================================
 // MONTHLY RESET & ARCHIVING (Africa/Cairo YYYY-MM snapshots)
 // ============================================================================
@@ -2331,6 +2382,7 @@ module.exports = {
   markPasswordResetsSeen,
   createManualAdjustment,
   deleteManualAdjustment,
+  deleteSaleByAdmin,
   getAnalytics,
   computeSnapshot
 };

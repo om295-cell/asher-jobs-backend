@@ -274,6 +274,15 @@ async function deleteAdjustment(req, res, next) {
   }
 }
 
+async function deleteSale(req, res, next) {
+  try {
+    const result = await salesService.deleteSaleByAdmin(req.user, req.params.saleId, req);
+    return successResponse(res, result, 'تم حذف عملية البيع وإعادة احتساب الأرقام والعمولات.');
+  } catch (err) {
+    next(err);
+  }
+}
+
 // Monthly reset archives (closed YYYY-MM snapshots)
 async function listArchives(req, res, next) {
   try {
@@ -326,6 +335,7 @@ module.exports = {
   markPasswordResetsSeen,
   createAdjustment,
   deleteAdjustment,
+  deleteSale,
   listArchives,
   runArchive,
   getAnalytics

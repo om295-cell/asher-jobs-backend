@@ -42,6 +42,7 @@ router.post('/free-requests/:id/review', authorize('admin', 'sales_leader'), con
 // Super Admin configuration & team management (1 TL + 3 agents)
 router.post('/adjustments', authorize('admin'), controller.createAdjustment);
 router.delete('/adjustments/:adjustmentId', authorize('admin'), controller.deleteAdjustment);
+router.delete('/sales/:saleId', authorize('admin'), controller.deleteSale);
 router.put('/config', authorize('admin'), controller.updateConfig);
 router.get('/teams', authorize('admin'), controller.listTeams);
 router.post('/teams', authorize('admin'), controller.createTeam);
