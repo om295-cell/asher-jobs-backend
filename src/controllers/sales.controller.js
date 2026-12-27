@@ -81,7 +81,21 @@ async function removeMember(req, res, next) {
   }
 }
 
-// Companies (Sales Agent, Team Leader, Admin)
+// Companies (list grouped for TL/Admin, check phone, create paid, renew paid, assign)
+async function listCompanies(req, res, next) {
+  try {
+    const result = await salesService.listCompaniesForSalesLeader(req.user, {
+      search: req.query.search || '',
+      onlyMulti: req.query.onlyMulti || '',
+      scope: req.query.scope || 'all',
+      status: req.query.status || ''
+    });
+    return successResponse(res, result);
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function checkCompanyPhone(req, res, next) {
   try {
     const result = await salesService.checkCompanyByPhone(req.query.phone || '', req.user);
@@ -317,6 +331,7 @@ module.exports = {
   createMember,
   updateMember,
   removeMember,
+  listCompanies,
   checkCompanyPhone,
   createPaidCompany,
   renewPaidCompany,

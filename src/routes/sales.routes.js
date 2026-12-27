@@ -13,7 +13,8 @@ router.get('/analytics', authorize('admin', 'sales_leader', 'sales_agent'), cont
 router.get('/archives', authorize('admin', 'sales_leader', 'sales_agent'), controller.listArchives);
 router.post('/archives/run', authorize('admin'), controller.runArchive);
 
-// Company phone lookup, paid creation, renewal
+// Company directory (grouped for TL/Admin), phone lookup, paid creation, renewal
+router.get('/companies', authorize('admin', 'sales_leader'), controller.listCompanies);
 router.get('/companies/check-phone', authorize('admin', 'sales_leader', 'sales_agent'), controller.checkCompanyPhone);
 router.post('/companies', authorize('admin', 'sales_leader', 'sales_agent'), controller.createPaidCompany);
 router.post('/companies/:companyId/renew', authorize('admin', 'sales_leader', 'sales_agent'), controller.renewPaidCompany);

@@ -28,10 +28,10 @@ const salesConfigSchema = new mongoose.Schema(
       min: 0,
       max: 100
     },
-    // Monthly sales target in EGP per agent to unlock net gift & count toward TL unlock
+    // Monthly sales target in EGP per agent (repeatable: every target multiple earns netGiftEgp for agent & TL)
     agentMonthlyTargetEgp: {
       type: Number,
-      default: 10000,
+      default: 25000,
       min: 0
     },
     // Optional: 1-month net gift awarded when an agent reaches their monthly target (default 5000 EGP)

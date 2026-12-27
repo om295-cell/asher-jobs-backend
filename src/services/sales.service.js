@@ -506,6 +506,270 @@ async function removeSalesMemberFromTeam(teamId, memberId) {
   return { success: true };
 }
 
+function normalizeCompanyNameKey(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  let s = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '') // Arabic diacritics & tatweel
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[.,/#!$%^&*;:{}=\-_`~()\[\]"'«»|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Gently strip standalone common prefixes/suffixes only if a meaningful name remains
+  const stripped = s
+    .replace(/^(?:شركه|مصنع|مجموعه|مؤسسه|company|co|the)\s+/i, '')
+    .replace(/\s+(?:ش م م|ذ م م|llc|ltd|inc|co|company|corp|group)$/i, '')
+    .trim();
+
+  const candidate = stripped.length >= 3 ? stripped : s;
+  return candidate.length >= 2 ? candidate : '';
+}
+
+function normalizeCompanyPhoneKey(company) {
+  const candidates = [company?.phoneNormalized, company?.phone].filter(Boolean);
+  for (const val of candidates) {
+    const str = String(val).trim();
+    if (!str) continue;
+    const norm = normalizeEgyptianPhone(str);
+    if (norm.isValid && norm.normalized) return norm.normalized;
+    const digits = str.replace(/\D/g, '');
+    if (digits.length >= 8) return digits;
+  }
+  return '';
+}
+
+/**
+ * Groups company accounts belonging to the same company (matching normalized phone OR normalized name)
+ * using Union-Find so transitive links (A shares phone with B, B shares name with C) stay together.
+ */
+function buildCompanyGroups(rawCompanies, actingUser = null) {
+  const n = rawCompanies.length;
+  const parent = Array.from({ length: n }, (_, i) => i);
+  const find = (x) => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  const union = (a, b) => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra !== rb) parent[ra] = rb;
+  };
+
+  const phoneKeyOf = rawCompanies.map((c) => normalizeCompanyPhoneKey(c));
+  const nameKeyOf = rawCompanies.map((c) => normalizeCompanyNameKey(c.companyName));
+
+  const firstByPhone = new Map();
+  const firstByName = new Map();
+
+  for (let i = 0; i < n; i += 1) {
+    const pk = phoneKeyOf[i];
+    if (pk) {
+      if (firstByPhone.has(pk)) union(i, firstByPhone.get(pk));
+      else firstByPhone.set(pk, i);
+    }
+    const nk = nameKeyOf[i];
+    if (nk && nk.length >= 3) {
+      if (firstByName.has(nk)) union(i, firstByName.get(nk));
+      else firstByName.set(nk, i);
+    }
+  }
+
+  const actingId = actingUser ? String(actingUser._id || actingUser.id || '') : '';
+  const actingTeamId = actingUser?.salesTeamId ? String(actingUser.salesTeamId) : '';
+  const isAdmin = actingUser?.role === 'admin';
+
+  const buckets = new Map();
+  for (let i = 0; i < n; i += 1) {
+    const root = find(i);
+    if (!buckets.has(root)) buckets.set(root, []);
+    buckets.get(root).push({ raw: rawCompanies[i], pk: phoneKeyOf[i], nk: nameKeyOf[i] });
+  }
+
+  const nowMs = Date.now();
+  const groups = [];
+  const enrichedFlat = [];
+
+  for (const entries of buckets.values()) {
+    entries.sort((a, b) => new Date(b.raw.createdAt || 0) - new Date(a.raw.createdAt || 0));
+
+    const phoneCounts = new Map();
+    const nameCounts = new Map();
+    for (const e of entries) {
+      if (e.pk) phoneCounts.set(e.pk, (phoneCounts.get(e.pk) || 0) + 1);
+      if (e.nk) nameCounts.set(e.nk, (nameCounts.get(e.nk) || 0) + 1);
+    }
+
+    const hasSharedPhone = Array.from(phoneCounts.values()).some((cnt) => cnt > 1);
+    const hasSharedName = Array.from(nameCounts.values()).some((cnt) => cnt > 1);
+    const matchReason = entries.length <= 1
+      ? 'single'
+      : hasSharedPhone && hasSharedName
+        ? 'phone+name'
+        : hasSharedPhone
+          ? 'phone'
+          : 'name';
+
+    const sharedPhones = [];
+    for (const [pk, cnt] of phoneCounts.entries()) {
+      if (cnt > 1) {
+        const sample = entries.find((e) => e.pk === pk)?.raw?.phone || pk;
+        sharedPhones.push(sample);
+      }
+    }
+
+    let activeCount = 0;
+    let expiredCount = 0;
+    let myTeamCount = 0;
+    const ownerNamesSet = new Set();
+
+    const accounts = entries.map(({ raw }) => {
+      const ownerId = raw.assignedToSalesUserId?._id
+        ? String(raw.assignedToSalesUserId._id)
+        : String(raw.assignedToSalesUserId || '');
+      const teamIdStr = raw.salesTeamId?._id
+        ? String(raw.salesTeamId._id)
+        : String(raw.salesTeamId || '');
+      const isInMyTeam = Boolean(actingTeamId && teamIdStr === actingTeamId);
+      const canResetPassword = Boolean(isAdmin || (actingId && ownerId === actingId));
+      const endMs = raw.subscriptionEndDate ? new Date(raw.subscriptionEndDate).getTime() : 0;
+      const isActiveSub = raw.subscriptionStatus === 'active' && (!endMs || endMs >= nowMs);
+      if (isActiveSub) activeCount += 1;
+      else expiredCount += 1;
+      if (isInMyTeam) myTeamCount += 1;
+      if (raw.assignedToSalesUserId?.fullName) ownerNamesSet.add(raw.assignedToSalesUserId.fullName);
+
+      const formatted = {
+        _id: raw._id,
+        companyName: raw.companyName || '',
+        contactPerson: raw.contactPerson || '',
+        phone: raw.phone || '',
+        email: raw.email || '',
+        governorate: raw.governorate || '',
+        area: raw.area || '',
+        accountType: raw.accountType || 'company',
+        accountStatus: raw.accountStatus || 'active',
+        verificationStatus: raw.verificationStatus || 'Approved',
+        subscriptionPlan: raw.subscriptionPlan || 'Basic',
+        subscriptionStatus: raw.subscriptionStatus || 'inactive',
+        subscriptionStartDate: raw.subscriptionStartDate || null,
+        subscriptionEndDate: raw.subscriptionEndDate || null,
+        isActiveSubscription: isActiveSub,
+        assignedToSalesUserId: raw.assignedToSalesUserId || null,
+        salesTeamId: raw.salesTeamId || null,
+        isInMyTeam,
+        canResetPassword,
+        createdAt: raw.createdAt || null,
+        updatedAt: raw.updatedAt || null,
+        multiAccountCount: entries.length,
+        isMultiAccount: entries.length > 1,
+        matchReason
+      };
+      enrichedFlat.push(formatted);
+      return formatted;
+    });
+
+    const latestUpdated = entries.reduce((max, e) => {
+      const t = new Date(e.raw.updatedAt || e.raw.createdAt || 0).getTime();
+      return t > max ? t : max;
+    }, 0);
+
+    groups.push({
+      groupKey: `${entries[0].raw._id}`,
+      primaryName: accounts[0].companyName || '—',
+      primaryPhone: sharedPhones[0] || accounts[0].phone || '',
+      sharedPhones,
+      accountCount: accounts.length,
+      isMultiAccount: accounts.length > 1,
+      matchReason,
+      activeCount,
+      expiredCount,
+      myTeamCount,
+      hasMyTeamAccount: myTeamCount > 0,
+      ownerNames: Array.from(ownerNamesSet),
+      latestUpdated,
+      accounts
+    });
+  }
+
+  // Sort: multi-account groups first (highest count first), then most recently updated
+  groups.sort((a, b) => {
+    if (a.isMultiAccount !== b.isMultiAccount) return a.isMultiAccount ? -1 : 1;
+    if (b.accountCount !== a.accountCount) return b.accountCount - a.accountCount;
+    return b.latestUpdated - a.latestUpdated;
+  });
+
+  return { groups, companies: enrichedFlat };
+}
+
+async function listCompaniesForSalesLeader(actingUser, { search = '', onlyMulti = '', scope = 'all', status = '' } = {}) {
+  if (!actingUser || !['admin', 'sales_leader'].includes(actingUser.role)) {
+    throw { statusCode: 403, message: 'هذه الصفحة متاحة لقائد فريق المبيعات والمدير العام فقط.', code: 'LEADER_ONLY' };
+  }
+
+  // Always load all non-deleted, non-dummy companies before grouping so cross-team duplicates are clearly detected
+  const rawCompanies = await Company.find({
+    isDeleted: { $ne: true },
+    isDummyTrial: { $ne: true }
+  })
+    .populate('assignedToSalesUserId', 'fullName role')
+    .populate('salesTeamId', 'name')
+    .select('companyName contactPerson phone phoneNormalized email governorate area accountType accountStatus verificationStatus subscriptionPlan subscriptionStatus subscriptionStartDate subscriptionEndDate assignedToSalesUserId salesTeamId createdAt updatedAt')
+    .sort({ updatedAt: -1 })
+    .limit(1000)
+    .lean();
+
+  const { groups: allGroups, companies: allEnriched } = buildCompanyGroups(rawCompanies, actingUser);
+
+  // Summary across visible scope (all companies so TL sees full duplicate picture)
+  const summary = {
+    totalAccounts: allEnriched.length,
+    uniqueCompanies: allGroups.length,
+    multiAccountCompanies: allGroups.filter((g) => g.isMultiAccount).length,
+    multiAccountTotalRows: allGroups.filter((g) => g.isMultiAccount).reduce((acc, g) => acc + g.accountCount, 0),
+    activeAccounts: allEnriched.filter((c) => c.isActiveSubscription).length,
+    expiredAccounts: allEnriched.filter((c) => !c.isActiveSubscription).length,
+    teamAccounts: allEnriched.filter((c) => c.isInMyTeam).length
+  };
+
+  const cleanSearch = typeof search === 'string' ? sanitizeText(search, 100).toLowerCase() : '';
+  const searchDigits = cleanSearch.replace(/\D/g, '');
+  const wantOnlyMulti = String(onlyMulti) === 'true';
+  const cleanScope = scope === 'team' ? 'team' : 'all';
+  const cleanStatus = ['active', 'expired'].includes(status) ? status : '';
+
+  const filteredGroups = allGroups.filter((g) => {
+    if (wantOnlyMulti && !g.isMultiAccount) return false;
+    if (cleanScope === 'team' && actingUser.role === 'sales_leader' && !g.hasMyTeamAccount) return false;
+    if (cleanStatus === 'active' && g.activeCount === 0) return false;
+    if (cleanStatus === 'expired' && g.expiredCount === 0) return false;
+    if (cleanSearch) {
+      const matched = g.accounts.some((c) => {
+        const hay = `${c.companyName} ${c.contactPerson} ${c.email} ${c.phone} ${c.governorate} ${c.area} ${c.assignedToSalesUserId?.fullName || ''} ${c.salesTeamId?.name || ''}`.toLowerCase();
+        if (hay.includes(cleanSearch)) return true;
+        if (searchDigits.length >= 3 && String(c.phone || '').replace(/\D/g, '').includes(searchDigits)) return true;
+        return false;
+      });
+      if (!matched) return false;
+    }
+    return true;
+  });
+
+  const filteredCompanies = filteredGroups.flatMap((g) => g.accounts);
+
+  return {
+    summary,
+    groups: filteredGroups,
+    companies: filteredCompanies
+  };
+}
+
 // ============================================================================
 // COMPANY PHONE LOOKUP, CREATION, RENEWAL & ASSIGNMENT
 // ============================================================================
@@ -1177,6 +1441,7 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
           ownUncountedSales: 0,
           ownCountedSales: 0,
           netGiftEarned: 0,
+          agentTargetHitsCount: 0,
           totalEarnings: 0,
           monthsUnlocked: 0,
           currentMonthUnlocked: false
@@ -1197,6 +1462,9 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
       baseCommission: 0,
       netGiftEarned: 0,
       totalEarnings: 0,
+      targetHits: 0,
+      currentCycleProgressPct: 0,
+      nextTargetRemaining: 0,
       monthsHitTarget: 0,
       targetAchieved: false,
       targetPct: 0
@@ -1286,7 +1554,7 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
   const agentCommRate = Number.isFinite(Number(cfg.commissionRatePct)) ? Number(cfg.commissionRatePct) : 10;
   const tlOverrideRate = Number.isFinite(Number(cfg.tlTeamOverrideRatePct)) ? Number(cfg.tlTeamOverrideRatePct) : 10;
   const tlSoloRate = Number.isFinite(Number(cfg.tlSoloBonusRatePct)) ? Number(cfg.tlSoloBonusRatePct) : 10;
-  const targetEgp = Number.isFinite(Number(cfg.agentMonthlyTargetEgp)) ? Number(cfg.agentMonthlyTargetEgp) : 10000;
+  const targetEgp = Number.isFinite(Number(cfg.agentMonthlyTargetEgp)) ? Number(cfg.agentMonthlyTargetEgp) : 25000;
   const netGiftEgp = Number.isFinite(Number(cfg.netGiftEgp)) ? Number(cfg.netGiftEgp) : 5000;
 
   for (const [tId, tEntry] of teamMap.entries()) {
@@ -1296,6 +1564,7 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
       const mUsers = tMonths.get(mKey) || new Map();
 
       let monthAgentsTotal = 0;
+      let monthAgentTargetHits = 0;
       let allHitThisMonth = tEntry.agents.length > 0;
 
       for (const agent of tEntry.agents) {
@@ -1304,10 +1573,14 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
         const mComm = Math.round((mSales * agentCommRate) / 100);
         agent.baseCommission += mComm;
 
-        const hit = targetEgp > 0 ? mSales >= targetEgp : mSales > 0;
+        // Repeatable target hits: every full multiple of targetEgp earns +1 netGiftEgp for agent AND TL
+        const hitsThisMonth = targetEgp > 0 ? Math.floor(mSales / targetEgp) : (mSales > 0 ? 1 : 0);
+        const hit = hitsThisMonth >= 1;
         if (hit) {
           agent.monthsHitTarget += 1;
-          agent.netGiftEarned += netGiftEgp;
+          agent.targetHits += hitsThisMonth;
+          agent.netGiftEarned += hitsThisMonth * netGiftEgp;
+          monthAgentTargetHits += hitsThisMonth;
         } else {
           allHitThisMonth = false;
         }
@@ -1315,8 +1588,16 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
         if (mKey === latestMonth) {
           agent.targetAchieved = hit;
           agent.targetPct = targetEgp > 0
-            ? Math.min(100, Math.round((mSales / targetEgp) * 100))
-            : 100;
+            ? Math.round((mSales / targetEgp) * 100)
+            : (mSales > 0 ? 100 : 0);
+          if (targetEgp > 0) {
+            const remainder = mSales % targetEgp;
+            agent.currentCycleProgressPct = Math.round((remainder / targetEgp) * 100);
+            agent.nextTargetRemaining = remainder === 0 && mSales > 0 ? targetEgp : targetEgp - remainder;
+          } else {
+            agent.currentCycleProgressPct = mSales > 0 ? 100 : 0;
+            agent.nextTargetRemaining = 0;
+          }
         }
       }
 
@@ -1324,10 +1605,16 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
         const tlOverride = Math.round((monthAgentsTotal * tlOverrideRate) / 100);
         tEntry.leader.teamOverrideCommission += tlOverride;
 
+        // Each time ANY agent achieves a target, the Team Leader earns netGiftEgp immediately
+        if (monthAgentTargetHits > 0) {
+          tEntry.leader.agentTargetHitsCount += monthAgentTargetHits;
+          tEntry.leader.netGiftEarned += monthAgentTargetHits * netGiftEgp;
+        }
+
+        // Team Leader's own personal sales still stay locked until ALL agents hit target at least once this month
         const tlOwnMonthSales = Math.max(0, Number(mUsers.get(tEntry.leader._id) || 0));
         if (allHitThisMonth) {
           tEntry.leader.monthsUnlocked += 1;
-          tEntry.leader.netGiftEarned += netGiftEgp;
           tEntry.leader.ownCountedSales += tlOwnMonthSales;
           tEntry.leader.ownCountedCommission += Math.round((tlOwnMonthSales * tlSoloRate) / 100);
         } else {
@@ -1471,20 +1758,25 @@ async function getAnalytics(actingUser, { period = 'monthly', referenceDate = nu
   if (actingUser.role === 'sales_leader') {
     freeQuota = await getAgentFreeExceptionQuota(actingUser._id);
     const leaderIdStr = String(actingUser._id);
-    const rawCompanies = await Company.find({
-      salesTeamId: actingUser.salesTeamId,
+    const allCompaniesForGrouping = await Company.find({
       isDeleted: { $ne: true },
       isDummyTrial: { $ne: true }
     })
       .populate('assignedToSalesUserId', 'fullName role')
-      .select('companyName contactPerson phone email subscriptionPlan subscriptionStatus subscriptionEndDate assignedToSalesUserId governorate area')
+      .populate('salesTeamId', 'name')
+      .select('companyName contactPerson phone phoneNormalized email subscriptionPlan subscriptionStatus subscriptionEndDate assignedToSalesUserId salesTeamId governorate area createdAt updatedAt')
       .sort({ updatedAt: -1 })
-      .limit(150)
+      .limit(1000)
       .lean();
-    assignedCompanies = rawCompanies.map((c) => ({
-      ...c,
-      canResetPassword: String(c.assignedToSalesUserId?._id || c.assignedToSalesUserId || '') === leaderIdStr
-    }));
+    const { companies: enrichedAll } = buildCompanyGroups(allCompaniesForGrouping, actingUser);
+    const myTeamIdStr = String(actingUser.salesTeamId || '');
+    assignedCompanies = enrichedAll
+      .filter((c) => String(c.salesTeamId?._id || c.salesTeamId || '') === myTeamIdStr)
+      .slice(0, 150)
+      .map((c) => ({
+        ...c,
+        canResetPassword: String(c.assignedToSalesUserId?._id || c.assignedToSalesUserId || '') === leaderIdStr
+      }));
   }
 
   return {
@@ -2406,6 +2698,10 @@ module.exports = {
   createSalesMember,
   updateSalesMember,
   removeSalesMemberFromTeam,
+  normalizeCompanyNameKey,
+  normalizeCompanyPhoneKey,
+  buildCompanyGroups,
+  listCompaniesForSalesLeader,
   checkCompanyByPhone,
   createPaidAccountBySales,
   renewPaidSubscriptionBySales,

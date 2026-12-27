@@ -33,7 +33,7 @@ const salesMonthlyArchiveSchema = new mongoose.Schema(
       commissionRatePct: { type: Number, default: 10 },
       tlTeamOverrideRatePct: { type: Number, default: 10 },
       tlSoloBonusRatePct: { type: Number, default: 10 },
-      agentMonthlyTargetEgp: { type: Number, default: 0 },
+      agentMonthlyTargetEgp: { type: Number, default: 25000 },
       netGiftEgp: { type: Number, default: 5000 }
     },
     totals: {
