@@ -243,17 +243,33 @@ async function updateSalesConfig(payload, adminUser) {
 }
 
 // ============================================================================
-// PLAN LIMITS HELPER
+// PLAN LIMITS & BILLING CYCLE PRICING HELPER (SINGLE SOURCE OF TRUTH)
 // ============================================================================
-async function getPlanMonthlyDefaults(planName = 'Basic') {
+const VALID_BILLING_MONTHS = [1, 3, 6, 9, 12];
+
+function billingMonthsToDays(months) {
+  const m = Number(months);
+  if (m === 12) return 365;
+  return Math.max(30, m * 30);
+}
+
+async function getPlanMonthlyDefaults(planName = 'Basic', billingMonths = 1) {
+  const safeMonths = VALID_BILLING_MONTHS.includes(Number(billingMonths)) ? Number(billingMonths) : 1;
   const sub = await Subscription.findOne({ planName }).lean();
-  const pricing = resolveEffectivePlanPrice(sub, 1);
+  const pricing = resolveEffectivePlanPrice(sub, safeMonths);
   const basePrice = pricing ? pricing.effectiveMonthlyPrice : 0;
+  const totalAmountEgp = pricing ? pricing.totalAmountEgp : 0;
   const dailySearch = sub?.dailySearchLimit || (planName === 'Platinum' ? 30 : planName === 'Gold' ? 20 : 15);
   const dailyDownload = sub?.dailyDownloadLimitPerTitle || (planName === 'Platinum' ? 6 : planName === 'Gold' ? 4 : 3);
   return {
+    billingMonths: safeMonths,
+    durationDays: billingMonthsToDays(safeMonths),
     basePrice,
+    totalAmountEgp,
     fullPrice: pricing ? pricing.basePricePerMonth : 0,
+    discountPct: pricing ? pricing.discountPct : 0,
+    discountAmount: pricing ? pricing.discountAmount : 0,
+    cycleDiscountPct: pricing ? pricing.cycleDiscountPct : 0,
     isDiscountActive: Boolean(pricing?.isDiscountActive),
     searchLimit: Math.max(dailySearch * 30, planName === 'Platinum' ? 1000 : planName === 'Gold' ? 600 : 450),
     exportLimit: Math.max(dailyDownload * 30, planName === 'Platinum' ? 300 : planName === 'Gold' ? 150 : 90)
@@ -672,9 +688,19 @@ async function createPaidAccountBySales(actingUser, payload) {
   if (!teamId) throw { statusCode: 400, message: 'المستخدم غير مرتبط بفريق مبيعات.', code: 'NO_TEAM' };
 
   const planName = ['Basic', 'Gold', 'Platinum'].includes(payload.planName) ? payload.planName : 'Basic';
-  const durationDays = parseSafeDuration(payload.durationDays, 30);
-  const planDefaults = await getPlanMonthlyDefaults(planName);
-  const amountEgp = parseSafeAmount(payload.amountEgp, planDefaults.basePrice);
+  const hasBillingMonths = payload.billingMonths !== undefined && payload.billingMonths !== null && payload.billingMonths !== '';
+  if (hasBillingMonths && !VALID_BILLING_MONTHS.includes(Number(payload.billingMonths))) {
+    throw { statusCode: 400, message: 'مدة الاشتراك غير صالحة. اختر: شهر واحد، 3 أشهر، 6 أشهر، 9 أشهر، أو سنة (12 شهر).', code: 'INVALID_BILLING_MONTHS' };
+  }
+  const billingMonths = hasBillingMonths ? Number(payload.billingMonths) : 1;
+  const planDefaults = await getPlanMonthlyDefaults(planName, billingMonths);
+  const durationDays = hasBillingMonths
+    ? planDefaults.durationDays
+    : parseSafeDuration(payload.durationDays, 30);
+  // Single Source of Truth: when billingMonths is selected, compute discounted total server-side from Subscription
+  const amountEgp = hasBillingMonths && planDefaults.totalAmountEgp > 0
+    ? planDefaults.totalAmountEgp
+    : parseSafeAmount(payload.amountEgp, planDefaults.totalAmountEgp || planDefaults.basePrice);
 
   if (amountEgp <= 0) {
     throw {
@@ -759,9 +785,19 @@ async function renewPaidSubscriptionBySales(actingUser, companyId, payload) {
   if (!teamId) throw { statusCode: 400, message: 'المستخدم غير مرتبط بفريق مبيعات.', code: 'NO_TEAM' };
 
   const planName = ['Basic', 'Gold', 'Platinum'].includes(payload.planName) ? payload.planName : (company.subscriptionPlan || 'Basic');
-  const durationDays = parseSafeDuration(payload.durationDays, 30);
-  const planDefaults = await getPlanMonthlyDefaults(planName);
-  const amountEgp = parseSafeAmount(payload.amountEgp, planDefaults.basePrice);
+  const hasBillingMonths = payload.billingMonths !== undefined && payload.billingMonths !== null && payload.billingMonths !== '';
+  if (hasBillingMonths && !VALID_BILLING_MONTHS.includes(Number(payload.billingMonths))) {
+    throw { statusCode: 400, message: 'مدة الاشتراك غير صالحة. اختر: شهر واحد، 3 أشهر، 6 أشهر، 9 أشهر، أو سنة (12 شهر).', code: 'INVALID_BILLING_MONTHS' };
+  }
+  const billingMonths = hasBillingMonths ? Number(payload.billingMonths) : 1;
+  const planDefaults = await getPlanMonthlyDefaults(planName, billingMonths);
+  const durationDays = hasBillingMonths
+    ? planDefaults.durationDays
+    : parseSafeDuration(payload.durationDays, 30);
+  // Single Source of Truth: when billingMonths is selected, compute discounted total server-side from Subscription
+  const amountEgp = hasBillingMonths && planDefaults.totalAmountEgp > 0
+    ? planDefaults.totalAmountEgp
+    : parseSafeAmount(payload.amountEgp, planDefaults.totalAmountEgp || planDefaults.basePrice);
 
   if (amountEgp <= 0) {
     throw {
@@ -1247,6 +1283,11 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
   // Evaluate month-by-month commissions, net gifts, and TL solo unlock rule
   const activeMonths = monthKeys.length > 0 ? monthKeys : [getCairoParts().cairoMonth];
   const latestMonth = activeMonths[activeMonths.length - 1];
+  const agentCommRate = Number.isFinite(Number(cfg.commissionRatePct)) ? Number(cfg.commissionRatePct) : 10;
+  const tlOverrideRate = Number.isFinite(Number(cfg.tlTeamOverrideRatePct)) ? Number(cfg.tlTeamOverrideRatePct) : 10;
+  const tlSoloRate = Number.isFinite(Number(cfg.tlSoloBonusRatePct)) ? Number(cfg.tlSoloBonusRatePct) : 10;
+  const targetEgp = Number.isFinite(Number(cfg.agentMonthlyTargetEgp)) ? Number(cfg.agentMonthlyTargetEgp) : 10000;
+  const netGiftEgp = Number.isFinite(Number(cfg.netGiftEgp)) ? Number(cfg.netGiftEgp) : 5000;
 
   for (const [tId, tEntry] of teamMap.entries()) {
     const tMonths = monthlyBucket.get(tId) || new Map();
@@ -1258,37 +1299,37 @@ async function computeSnapshot(teams, salesInRange, cfg, monthKeys) {
       let allHitThisMonth = tEntry.agents.length > 0;
 
       for (const agent of tEntry.agents) {
-        const mSales = Math.max(0, mUsers.get(agent._id) || 0);
+        const mSales = Math.max(0, Number(mUsers.get(agent._id) || 0));
         monthAgentsTotal += mSales;
-        const mComm = Math.round(mSales * (cfg.commissionRatePct / 100));
+        const mComm = Math.round((mSales * agentCommRate) / 100);
         agent.baseCommission += mComm;
 
-        const hit = cfg.agentMonthlyTargetEgp > 0 ? mSales >= cfg.agentMonthlyTargetEgp : mSales > 0;
+        const hit = targetEgp > 0 ? mSales >= targetEgp : mSales > 0;
         if (hit) {
           agent.monthsHitTarget += 1;
-          agent.netGiftEarned += cfg.netGiftEgp;
+          agent.netGiftEarned += netGiftEgp;
         } else {
           allHitThisMonth = false;
         }
 
         if (mKey === latestMonth) {
           agent.targetAchieved = hit;
-          agent.targetPct = cfg.agentMonthlyTargetEgp > 0
-            ? Math.min(100, Math.round((mSales / cfg.agentMonthlyTargetEgp) * 100))
+          agent.targetPct = targetEgp > 0
+            ? Math.min(100, Math.round((mSales / targetEgp) * 100))
             : 100;
         }
       }
 
       if (tEntry.leader) {
-        const tlOverride = Math.round(monthAgentsTotal * (cfg.tlTeamOverrideRatePct / 100));
+        const tlOverride = Math.round((monthAgentsTotal * tlOverrideRate) / 100);
         tEntry.leader.teamOverrideCommission += tlOverride;
 
-        const tlOwnMonthSales = Math.max(0, mUsers.get(tEntry.leader._id) || 0);
+        const tlOwnMonthSales = Math.max(0, Number(mUsers.get(tEntry.leader._id) || 0));
         if (allHitThisMonth) {
           tEntry.leader.monthsUnlocked += 1;
-          tEntry.leader.netGiftEarned += cfg.netGiftEgp;
+          tEntry.leader.netGiftEarned += netGiftEgp;
           tEntry.leader.ownCountedSales += tlOwnMonthSales;
-          tEntry.leader.ownCountedCommission += Math.round(tlOwnMonthSales * (cfg.tlSoloBonusRatePct / 100));
+          tEntry.leader.ownCountedCommission += Math.round((tlOwnMonthSales * tlSoloRate) / 100);
         } else {
           tEntry.leader.ownUncountedSales += tlOwnMonthSales;
         }
@@ -2346,6 +2387,8 @@ async function listMonthlyArchives(actingUser, { month = '', teamId = '' } = {})
 }
 
 module.exports = {
+  getPlanMonthlyDefaults,
+  billingMonthsToDays,
   getCairoParts,
   isValidMonthKey,
   getPreviousCairoMonth,
